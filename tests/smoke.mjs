@@ -38,7 +38,9 @@ vm.runInContext(main, ctx);
 
 // Chargement initial + menu illustré
 assert.match(els.get('view').innerHTML, /Construis ta vie en Suisse/);
-assert.match(els.get('view').innerHTML, /CFC/);
+assert.match(els.get('view').innerHTML, /Formation ou liberté/);
+assert.match(els.get('view').innerHTML, /Travail \/ Business/);
+assert.doesNotMatch(els.get('view').innerHTML, /🎓 CFC/);
 
 // Nouvelle partie minimale, sauvegarde/rechargement via l'état sérialisé
 vm.runInContext(`S=fresh();S.canton='VD';S.sex='f';S.name='Test';S.dream='million';S.gd=0;S.acct=false;menu=false;render();save(true);`, ctx);
@@ -77,4 +79,71 @@ vm.runInContext(`
   if(!vRecap().includes('mois ont passé')) throw new Error('récap non rendu');
 `, ctx);
 
-console.log('smoke OK : syntaxe, menu, sauvegarde, ancienne sauvegarde, rentrée apprentissage, montants, récap');
+
+// Origines/statuts à la création : né suisse, migré adulte permis B, frontalier permis G
+vm.runInContext(`
+  S=fresh();S.sex='f';S.age0=16;menu=false;render();
+  if(!vPick().includes('Né en Suisse de parents étrangers')||!vPick().includes('Frontalier / frontalière (permis G)')) throw new Error('profils origine absents');
+  document.getElementById('pnat').value='France';act('origin','suisse_ne');
+  if(!S.ch||S.permit!==null||S.origin!=='suisse_ne') throw new Error('profil né suisse incorrect');
+  S.m=24;if(!canVoteF()) throw new Error('vote suisse absent');
+  S=fresh();S.sex='m';S.age0=25;document.getElementById('pnat').value='Portugal';act('origin','migre_adulte');S.prof={id:'rien'};act('pick','VD');
+  if(S.ch||S.permit!=='B'||S.origin!=='migre_adulte'||resYears()!==0||canVoteF()) throw new Error('profil migré B incorrect');
+  S.job={f:'log',lvl:0,emp:'Test',sal:4200,since:S.m};if(!srcTax()) throw new Error('impôt à la source B absent');
+  S=fresh();S.sex='f';S.age0=25;document.getElementById('pnat').value='France';act('origin','frontalier');S.prof={id:'rien'};act('pick','GE');
+  if(S.permit!=='G'||frontCountry()!=='France'||canVoteF()||!voteWho().includes('pas')) throw new Error('profil frontalier G incorrect');
+  if(!homeBox().includes('Logement principal en France')) throw new Error('logement frontalier traité comme suisse');
+  S.job={f:'log',lvl:0,emp:'Test',sal:5200,since:S.m};S.home=false;S.coloc=false;S.sit=null;S.mom=[];const repF=next();
+  if(!repF.lblRent.includes('France')||repF.rent0>=C().rent*.8) throw new Error('loyer frontalier non réduit '+repF.lblRent+' '+repF.rent0);
+  if(!srcTax()) throw new Error('impôt à la source G absent');
+`, ctx);
+
+// Ancienne sauvegarde sans voie/origine/arnaque : choix sans reset
+vm.runInContext(`
+  const old2=JSON.parse(localStorage.getItem('fortune-leman-4'));delete old2.path;delete old2.scam;delete old2.origin;delete old2.arrAge;delete old2.front;delete old2.langLvl;
+  S=Object.assign(fresh(),old2);S.canton='VD';S.sex='f';S.dream='million';menu=false;render();
+  if(!S.origin||scamState().n!==0||!vPaths().includes('Choisis ta voie')) throw new Error('ancienne sauvegarde non normalisée');
+  const canton0=S.canton;act('pathgo','libre:emploi');
+  if(S.path!=='libre'||S.canton!==canton0) throw new Error('choix de voie ancienne sauvegarde incorrect');
+`, ctx);
+
+// Gymnase, ECG -> maturité spécialisée -> HES, arbres et hub
+vm.runInContext(`
+  S=fresh();S.canton='VD';S.sex='f';S.dream='million';S.acct=true;menu=false;act('pathgo','etudes:form');act('study','gym');
+  if(S.path!=='etudes'||!S.study||S.study.k!=='gym'||S.study.n!==3) throw new Error('démarrage gymnase incorrect');
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.acct=true;menu=false;act('study','ecg');
+  if(S.path!=='ecg'||S.study.k!=='ecg'||S.study.n!==3||!stName(S.study).includes('ECG')) throw new Error('démarrage ECG incorrect');
+  graduate(S.study,()=>{});if(!S.dip.ecg) throw new Error('certificat ECG absent');
+  act('study','matuspec');if(!S.study||S.study.k!=='matuspec'||S.study.n!==1) throw new Error('maturité spécialisée incorrecte');
+  graduate(S.study,()=>{});S.vsub='form';const form=vVie();
+  if(!S.dip.matuspec||!form.includes('Arbres de diplômes')||!form.includes('HES en soins infirmiers')||!form.includes('HES en travail social')) throw new Error('ECG -> HES non visible');
+  if(!vDipTrees().includes('AFP')||!vDipTrees().includes('Bachelor')||!vDipTrees().includes('Maturité spécialisée')) throw new Error('arbres incomplets');
+`, ctx);
+
+// Sans diplôme/business visibles, guide CV conditionnel
+vm.runInContext(`
+  S=fresh();S.canton='VD';S.sex='f';S.dream='million';S.gd=3;S.path='etudes';menu=false;
+  if(!GD[3].ok()) throw new Error('CV encore obligatoire pour gymnase');
+  S.path='pro';S.cv=null;if(GD[3].ok()) throw new Error('CV devrait rester demandé en voie pro');
+  S.vsub='rev';const rev=vVie();
+  if(!rev.includes('Sans diplôme / vie libre')||!rev.includes('Business légal')||!rev.includes('Arnaques et escroqueries')) throw new Error('voies libre/business/illégal non visibles');
+`, ctx);
+
+// Arnaque déterministe : conséquence forte
+vm.runInContext(`
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.acct=true;S.m=24;S.cash=5000;menu=false;
+  const r=scamAct('annonces',0);
+  if(!r.caught||scamState().n!==1||scamState().victims<1||scamState().heat<=0||!(S.record||S.recJ||S.bills.length)) throw new Error('conséquence arnaque absente');
+`, ctx);
+
+// Différences homme/femme au niveau événements, sans fermer les voies
+vm.runInContext(`
+  const ev=id=>SITS.find(x=>x.id===id);
+  S=fresh();S.canton='VD';S.sex='f';S.job={f:'log',lvl:2,emp:'Test',sal:5000,since:0};S.kids=[0];
+  if(!ev('vie_femme_reprise').c()||ev('vie_homme_paternite').c()) throw new Error('événement femme incorrect');
+  S.sex='m';if(!ev('vie_homme_paternite').c()||ev('vie_femme_reprise').c()) throw new Error('événement homme incorrect');
+  S.ch=true;S.m=24;if(!ev('vie_homme_service').c()) throw new Error('événement service homme absent');
+  if(!PATHS.every(x=>pathButtons(x.id).length>0)) throw new Error('une voie est fermée');
+`, ctx);
+
+console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap');
