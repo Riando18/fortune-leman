@@ -362,4 +362,41 @@ vm.runInContext(`
 `, ctx);
 
 
-console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring');
+// Petits business + comptes épargne par objectifs
+vm.runInContext(`{
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.acct=true;S.m=96;S.bd={m:7,d:1};S.cash=3000;S.sv=12345;delete S.svPockets;menu=false;normalizeState();
+  if(S.svPockets.reserve.bal!==12345||S.sv!==12345)throw new Error('migration épargne ancienne sauvegarde absente');
+  let r=svTransfer('impots',500,'in');if(!r.ok||S.cash!==2500||S.svPockets.impots.bal!==500||S.sv!==12845)throw new Error('versement poche impôts incorrect');
+  r=svTransfer('impots',100,'out');if(!r.ok||S.cash!==2600||S.svPockets.impots.bal!==400||S.svW.a!==100)throw new Error('retrait poche incorrect');
+  r=svTransfer('voiture',5000,'in');if(r.ok||S.cash!==2600||S.svPockets.voiture.bal!==0)throw new Error('transfert fonds insuffisants accepté');
+  r=svTransfer('reserve','all','out');if(!r.ok||r.amt!==12345||S.svPockets.reserve.bal!==0||S.cash!==14945)throw new Error('retrait tout poche incorrect');
+  if(!svRename('Permis et première voiture').ok||S.svPockets.libre.name!=='Permis et première voiture')throw new Error('renommage objectif libre absent');
+  S.cash=5000;S.svPockets.business.bal=2000;S.svPockets.reserve.bal=1000;syncSavings();
+  if(!svSetAuto('business',500).ok)throw new Error('auto-virement non réglé');
+  const svBefore=S.sv,monthly=svMonthly(()=>{});
+  if(monthly.interest<=0||monthly.moved!==500||S.cash!==4500||S.svPockets.business.bal<=2500||S.sv<=svBefore+500)throw new Error('intérêts/auto-virement mensuels incorrects '+JSON.stringify(monthly));
+  if(!S.svHist.some(x=>/Virement automatique/.test(x.t))||!S.svHist.some(x=>/Intérêts/.test(x.t)))throw new Error('historique épargne absent');
+
+  S.cash=100;S.svW=null;const cash0=S.cash,biz0=S.svPockets.business.bal;
+  r=husLaunch('ia_pme','savings');if(!r.ok||S.cash!==cash0||S.svPockets.business.bal!==biz0-1200||!S.hus.ia_pme)throw new Error('lancement petit business depuis épargne incorrect '+JSON.stringify(r));
+  r=husLaunch('food_popup','savings');if(r.ok||S.hus.food_popup)throw new Error('business épargne insuffisante accepté');
+  r=husLaunch('nettoyage','cash');if(r.ok||S.hus.nettoyage)throw new Error('business courant insuffisant accepté');
+  const up=husUpgradeCost(by(HUS,'ia_pme'),S.hus.ia_pme);r=husUpgrade('ia_pme','savings');
+  if(!r.ok||S.hus.ia_pme.lvl!==2||S.svPockets.business.bal!==biz0-1200-up)throw new Error('agrandissement depuis épargne incorrect');
+  S.hus.ia_pme.m=6;S.hus.ia_pme.last=700;const sell=husSellValue(by(HUS,'ia_pme'),S.hus.ia_pme);r=husClose('ia_pme',true);
+  if(!r.ok||r.gain!==sell||S.cash!==cash0+sell||S.hus.ia_pme)throw new Error('vente petit business incorrecte');
+  ['ia_pme','nettoyage','aide_demenagement','jardinage','velo_repair','sneakers_cartes','photo','coaching','location_outils','food_popup'].forEach(id=>{if(!by(HUS,id))throw new Error('petit business absent '+id)});
+  S.husQ='commerces';S.husCat='tous';S.tab='vie';S.vsub='rev';let h=vVie();
+  if(!h.includes('Aide IA aux commerces')||h.includes('Food pop-up')||/undefined|NaN|\\[object/.test(h))throw new Error('recherche petits business incorrecte');
+  S.husQ='';S.husCat='Restauration';h=vVie();if(!h.includes('Food pop-up')||h.includes('Aide IA aux commerces'))throw new Error('filtre petits business incorrect');
+  h=vAccts();if(!h.includes('Comptes épargne par objectifs')||!h.includes('Poche')&&!h.includes('poche épargne')||!h.includes('Derniers mouvements')||/undefined|NaN|\\[object/.test(h))throw new Error('vue comptes épargne incorrecte');
+  if(S.sv!==SV_POCKETS.reduce((t,d)=>t+S.svPockets[d.id].bal,0)||!Number.isFinite(nw()))throw new Error('total épargne/net worth incohérent');
+
+  S.job={f:'log',lvl:2,emp:'Culligan',sal:4500,since:0,tt:'Magasinier-technicien d’atelier'};S.cash=20000;S.sit=null;S.mom=[];
+  if(!husLaunch('nettoyage','cash').ok)throw new Error('simulation business lancement absent');
+  for(let i=0;i<12;i++){S.sit=null;S.mom=[];next();if(!Number.isFinite(S.cash)||!Number.isFinite(S.sv)||!Number.isFinite(nw()))throw new Error('simulation épargne/business NaN mois '+i)}
+  if(S.sv!==SV_POCKETS.reduce((t,d)=>t+S.svPockets[d.id].bal,0))throw new Error('simulation total poches incohérent');
+}`,ctx);
+
+
+console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs');
