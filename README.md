@@ -9,7 +9,7 @@ Simulation de vie et de finances en Suisse, de 16 à 65 ans : origines et statut
 À la création, le joueur choisit son sexe, son âge de départ, son canton de résidence — ou de travail pour un frontalier — et un profil d’origine :
 
 - né en Suisse, nationalité suisse ;
-- né en Suisse de parents étrangers (secondo, permis C) ;
+- né en Suisse, issu de l’immigration (permis C) ;
 - migré enfant ou adolescent (école, langue, permis B puis C) ;
 - migré adulte pour travailler, étudier ou rejoindre sa famille (permis B, impôt à la source, reconnaissance de diplôme, renouvellement) ;
 - frontalier ou frontalière avec permis G : résidence en France, Allemagne, Italie ou Autriche selon le canton, travail ou études en Suisse, logement moins cher à l’étranger, trajets/douane, assurance maladie simplifiée, pas de vote suisse, possibilité de déménager en Suisse ;
