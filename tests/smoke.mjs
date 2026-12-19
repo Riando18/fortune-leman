@@ -83,7 +83,7 @@ vm.runInContext(`
 // Origines/statuts à la création : né suisse, migré adulte permis B, frontalier permis G
 vm.runInContext(`
   S=fresh();S.sex='f';S.age0=16;menu=false;render();
-  if(!vPick().includes('Né en Suisse de parents étrangers')||!vPick().includes('Frontalier / frontalière (permis G)')) throw new Error('profils origine absents');
+  if(!vPick().includes('Né en Suisse, issu de l’immigration')||!vPick().includes('Frontalier / frontalière (permis G)')) throw new Error('profils origine absents');
   document.getElementById('pnat').value='France';act('origin','suisse_ne');
   if(!S.ch||S.permit!==null||S.origin!=='suisse_ne') throw new Error('profil né suisse incorrect');
   S.m=24;if(!canVoteF()) throw new Error('vote suisse absent');
