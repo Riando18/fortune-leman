@@ -186,7 +186,7 @@ vm.runInContext(`
   const pme=S.rp.pmes.find(p=>p.state==='active');pme.hiddenDebt=12345;pme.known=false;S.cash=1000000;
   const bought=rpBuyPme(pme.id,rpPmePrice(pme),true,0);
   if(!bought.ok||bought.hidden!==12345||bought.co.debt<12345||bought.co.staff.length<pme.emp)throw new Error('rachat PME/dette cachée incorrect');
-  sarl.treasury=500000;const pme2=S.rp.pmes.find(p=>p.state==='active');pme2.known=true;const empMerge=sarl.emp,merge=rpMerge(sarl.id,pme2.id);
+  sarl.treasury=5000000;const pme2=S.rp.pmes.find(p=>p.state==='active');pme2.known=true;const empMerge=sarl.emp,merge=rpMerge(sarl.id,pme2.id);
   if(!merge.ok||sarl.emp<=empMerge||pme2.state!=='merged')throw new Error('fusion PME absente');
 
   sarl.treasury=500000;const built=rpSiteAction(sarl,'build');if(!built.ok||built.site.state!=='chantier')throw new Error('construction local absente');
@@ -217,4 +217,101 @@ vm.runInContext(`
   render();
 `, ctx);
 
-console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet');
+
+// Extension Suisse RP : travail, noir, impôts, actifs, permis, sport, sponsoring
+vm.runInContext(`{
+  S=fresh();S.canton='VD';S.sex='m';S.name='Test RP';S.dream='million';S.acct=true;S.m=96;S.bd={m:7,d:1};S.cash=5000000;S.pro=90;S.xp=120;menu=false;normalizeState();
+  let x=extApplyJob('rolex-prod',0);if(!x.ok||S.job.emp!=='Rolex')throw new Error('job Rolex absent');
+  x=extApplyJob('cremo-log',0);if(!x.ok||S.job.emp!=='Cremo'||!/Logisticien/.test(S.job.tt))throw new Error('job Cremo absent');
+  x=extApplyJob('polyval-log',0);if(!x.ok||S.job.emp!=='Polyval')throw new Error('job Polyval absent');
+  const ff=EXT_JOBS.find(j=>j.sector==='Fast-food'&&!j.app);x=extApplyJob(ff.id,0);if(!x.ok)throw new Error('job fast-food absent');
+  x=extFranchise("McDonald's",0);if(!x.ok||x.co.franchise!=="McDonald's")throw new Error('franchise McDonald absente');
+  x=extCreateBiz('restaurant','Restaurant Test RP','sarl',80000);if(!x.ok||x.co.extKind!=='restaurant')throw new Error('création restaurant absente');
+  if(!extGigStart('velo').ok)throw new Error('Uber Eats start absent');
+  x=extGigWork(.5);if(!x.ok||x.trips<8||x.fees<=0||x.net!==x.gross+x.tips-x.fees)throw new Error('Uber Eats revenu/frais incorrects');
+  x=extGigPartner('dark');if(!x.ok||!S.ext.gig.dark)throw new Error('dark kitchen absente');
+
+  const wal0=S.wal;x=extBlackMission('menage',.99);if(!x.ok||x.caught||S.wal<=wal0||S.ext.black.incomeY<=0)throw new Error('revenu non déclaré absent');
+  x=extBlackMission('chantier',0);if(!x.caught||!S.ext.debts.length)throw new Error('contrôle travail au noir absent');
+  if(!extTaxInstalment(500).ok||S.ext.tax.instalments!==500)throw new Error('acompte impôts absent');
+  x=extTaxFile('cache',0);if(!x.ok||x.redress<=0||x.lateFee<=0||!S.ext.tax.history.length)throw new Error('déclaration/redressement/retard absents '+JSON.stringify(x));
+  const debt=S.ext.debts[0];x=extDebtOppose(debt.id,0);if(!x.ok||debt.stage!=='opposition_acceptée')throw new Error('opposition absente');
+  S.cash=100000;x=extDebtAdvance(debt.id);if(debt.stage!=='saisie')throw new Error('saisie absente');
+  x=extDebtAdvance(debt.id);if(debt.stage!=='acte_défaut')throw new Error('acte de défaut absent');
+  x=extFine('train',.5);if(!x.ok||!S.ext.fines.length)throw new Error('amende train absente');
+  if(!extFinePay(x.fine.id).ok)throw new Error('paiement amende absent');
+
+  const msg=extPhone('Maman','Tu avances ton permis ?',['aide','refus']);
+  if(!extPhoneReply(msg.id,'aide').ok||!msg.resolved)throw new Error('réponse téléphone absente');
+  const rel0=extNpc('ami').rel;x=extNpcInteract('ami','aider',.5);if(!x.ok||extNpc('ami').rel<=rel0)throw new Error('PNJ relation absente');
+  if(!extTravel('Genève','Carouge').ok||S.ext.city!=='Genève')throw new Error('carte voyage absent');
+  x=extSocialPost('business',.99);if(!x.ok||x.gain<=0)throw new Error('réseaux sociaux absents');
+  const logs=[];extMonthly(t=>logs.push(t),{});if(!S.ext.season||!S.ext.news.length||!S.ext.phone.length)throw new Error('actualité/saison/téléphone mensuels absents');
+
+  S.cash=2000000;x=extBuyAsset('rolex-sub','occasion',.5);if(!x.ok||x.fake)throw new Error('montre occasion absente');
+  const watch=x.asset,v0=watch.value;extAssetTick(.1,()=>{});if(watch.value<=v0)throw new Error('variation montre absente');
+  if(!extInsureAsset(watch.id).ok||!watch.insured)throw new Error('assurance montre absente');
+  x=extSellAsset(watch.id);if(!x.ok||x.proceeds<=0)throw new Error('revente montre absente');
+  if(!extCryptoBuy('LEMAN',1000).ok)throw new Error('crypto achat absent');
+  S.ext.crypto.px.LEMAN*=1.5;x=extCryptoSell('LEMAN');if(!x.ok||x.gain<=0)throw new Error('crypto revente/gain absent');
+  x=extBuyLand('land-fr-build');if(!x.ok)throw new Error('terrain achat absent '+JSON.stringify(x)+' cash '+S.cash+' age '+age()+' infl '+S.infl);
+  const land=x.land;x=extLandPermit(land.id,0);if(!x.ok||!land.permit)throw new Error('permis terrain absent');
+  x=extLandBuild(land.id);if(!x.ok||!land.built)throw new Error('construction terrain absente');
+  x=extSellLand(land.id);if(!x.ok||x.proceeds<=0)throw new Error('revente terrain absente');
+}`, ctx);
+
+vm.runInContext(`{
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.acct=true;S.bd={m:7,d:1};S.cash=100000;menu=false;normalizeState();
+  S.m=0;if(extAgeMonths()!==192||!extDriveAlerts().some(a=>a.id==='prep16'))throw new Error('alerte permis 16 ans absente');
+  if(!extDriveStep('prep',0).ok||!extDriveStep('firstaid',0).ok||!extDriveStep('vision',0).ok)throw new Error('préparation permis absente');
+  S.m=6;if(extAgeMonths()!==198||!extDriveAlerts().some(a=>a.id==='sens165')||!extDriveStep('sens',0).ok)throw new Error('sensibilisation 16,5 absente');
+  S.m=11;let x=extDriveStep('theory',0);if(!x.ok||x.learnerM!==12||x.expiresM!==36)throw new Error('permis élève 17 ans/24 mois incorrect '+JSON.stringify(x));
+  S.m=12;if(!extDriveLessons(10,'philippe').ok||S.pc.les!==10)throw new Error('leçons Philippe absentes');
+  if(!extDriveStep('mock',0).ok)throw new Error('examen blanc absent');
+  S.m=23;x=extDriveStep('practicalAuto',0);if(x.ok||x.earliest!==24)throw new Error('règle 12 mois non appliquée');
+  S.m=24;x=extDriveStep('practicalAuto',0);if(!x.ok||!S.dip.permis||S.ext.drive.twoDue!==36)throw new Error('permis 18 ans/2 phases absent');
+  const best=EXT_SCHOOLS.slice().sort((a,b)=>b.rating-a.rating)[0],phil=extSchool('philippe');
+  if(best.id!=='philippe'||phil.rating!==5||phil.lesson!==100||phil.pack5!==480||phil.pack10!==950||phil.exam!==250||phil.admin!==100||phil.samaritain!==150||phil.sens!==250||phil.two!==380)throw new Error('Philippe tarifs/note incorrects');
+  if(phil.review!=="C'est le meilleur, il est patient, drôle, à l'écoute, pédagogue. Seul point négatif, c'est qu'il supporte l'horrible Real Madrid.")throw new Error('avis Real Madrid non exact');
+  if(!extViewDrive().includes('Philippe sur la route')||!extViewDrive().includes('Real Madrid'))throw new Error('vue Philippe absente');
+  S.m=72;S.cash=300000;x=extInstructorTrain();if(!x.ok||!S.ext.instructor.trained)throw new Error('formation moniteur absente');
+  x=extInstructorWork('philippe');if(!x.ok||S.job.emp!=='Philippe sur la route')throw new Error('travail moniteur absent');
+  x=extOpenDrivingSchool('Auto-école Test RP');if(!x.ok||S.ext.instructor.mode!=='patron'||!S.ext.instructor.car)throw new Error('ouverture auto-école absente');
+  if(!extInstructorAction('ads').ok||!extInstructorAction('hire').ok)throw new Error('pub/engagement moniteur absents');
+}`, ctx);
+
+vm.runInContext(`{
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.acct=true;S.m=72;S.bd={m:7,d:1};S.cash=1000000;menu=false;normalizeState();
+  let x=extSportStart('foot');if(!x.ok||!S.sp)throw new Error('carrière foot absente');
+  S.sp.sk=82;x=extSportTrial('FC Lausanne-Sport',0);if(!x.ok||S.sp.club!=='FC Lausanne-Sport')throw new Error('académie foot absente');
+  x=extSportContract(0);if(!x.ok||x.pay<=0)throw new Error('contrat pro foot absent');
+  x=extSportTransfer('Servette FC',false,0);if(!x.ok||S.sp.club!=='Servette FC'||x.bonus<=0)throw new Error('transfert foot absent');
+  x=extSportSponsor('Migros');if(!x.ok||x.monthly<=0)throw new Error('sponsor sportif absent');
+  x=extSportInjury(0);if(!x.ok||S.sp.inj<=0)throw new Error('blessure foot absente');
+  S.sp.inj=0;x=extSportNational(0);if(!x.ok||S.ext.sport.caps!==1)throw new Error('sélection suisse absente');
+  x=extSportRetire('entraineur');if(!x.ok||S.sp||!S.job||S.job.tt!=='Entraîneur')throw new Error('reconversion entraîneur absente');
+  x=extSportStart('hockey');if(!x.ok||S.sp.id!=='hockey')throw new Error('carrière hockey absente');
+  S.sp.sk=78;x=extSportTrial('Lausanne HC',0);if(!x.ok||S.sp.club!=='Lausanne HC')throw new Error('essai hockey absent');
+  x=extSportContract(0);if(!x.ok)throw new Error('contrat hockey absent');
+  x=extSportInjury(.5);if(!x.ok||S.sp.inj<=0)throw new Error('blessure hockey absente');
+  x=extSportRetire('dirigeant');if(!x.ok||S.job.tt!=='Dirigeant sportif')throw new Error('reconversion hockey absente');
+
+  S.cos=[];x=extCreateBiz('magasin','Léman Sport Store','sarl',120000);if(!x.ok)throw new Error('société sponsoring absente');
+  const co=x.co;co.treasury=500000;co.rep=.7;
+  x=extCompanySponsor(co.id,'FC Lausanne-Sport','maillot',true,0);
+  if(!x.ok||x.monthly<=0||!S.ext.sponsorships.length)throw new Error('sponsoring maillot absent');
+  const contract=x.contract,treasury0=co.treasury,rep0=co.rep;
+  extSponsorMonthly(()=>{});
+  if(contract.left!==23||co.treasury===treasury0||co.rep<=rep0)throw new Error('effets mensuels sponsoring absents');
+  if(!extSponsorAction(contract.id,'activation',0).ok)throw new Error('activation sponsoring absente');
+  x=extSponsorAction(contract.id,'renouveler',0);if(!x.ok||contract.renewals!==1)throw new Error('renouvellement sponsoring absent');
+  x=extSponsorAction(contract.id,'rupture',0);if(!x.ok||S.ext.sponsorships.length)throw new Error('rupture sponsoring absente');
+  if(!extViewSponsor().includes('Naming stade'))throw new Error('vue sponsoring absente');
+
+  ['phone','map','work','admin','assets','drive','sport','sponsor'].forEach(v=>{S.ext.view=v;const h=vExt();if(h.length<500||!h.includes('Suisse RP'))throw new Error('vue extension '+v+' absente')});
+  S.tab='suisse';render();if(!vExt().includes('Suisse RP'))throw new Error('onglet Suisse RP non rendu');
+  const old3=JSON.parse(JSON.stringify(S));delete old3.ext;S=Object.assign(fresh(),old3);normalizeState();
+  if(!S.ext||!S.ext.phone||!S.ext.drive)throw new Error('ancienne sauvegarde extension non normalisée');
+}`, ctx);
+
+console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring');
