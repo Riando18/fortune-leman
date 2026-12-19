@@ -126,7 +126,7 @@ vm.runInContext(`
   if(!GD[3].ok()) throw new Error('CV encore obligatoire pour gymnase');
   S.path='pro';S.cv=null;if(GD[3].ok()) throw new Error('CV devrait rester demandé en voie pro');
   S.vsub='rev';const rev=vVie();
-  if(!rev.includes('Sans diplôme / vie libre')||!rev.includes('Business légal')||!rev.includes('Arnaques et escroqueries')) throw new Error('voies libre/business/illégal non visibles');
+  if(rev.includes('Choisis ta voie')||!rev.includes('Petits jobs')||!rev.includes('Petits business')) throw new Error('revenus annexes commence encore par le hub des voies'); S.vsub='form'; if(!vVie().includes('Choisis ta voie')) throw new Error('hub des voies absent de Formation');
 `, ctx);
 
 // Arnaque déterministe : conséquence forte
@@ -313,5 +313,53 @@ vm.runInContext(`{
   const old3=JSON.parse(JSON.stringify(S));delete old3.ext;S=Object.assign(fresh(),old3);normalizeState();
   if(!S.ext||!S.ext.phone||!S.ext.drive)throw new Error('ancienne sauvegarde extension non normalisée');
 }`, ctx);
+
+// Audit 2026-12-19 : vues propres, sauvegarde corrompue, desktop, navigateur, filet anti-spirale
+assert.match(html, /@media\(min-width:1200px\)/);
+assert.match(html, /--pagew:min\(1400px,calc\(100vw - 48px\)\)/);
+assert.match(html, /\.wrap,#nav,\.bar div\.in\{max-width:var\(--pagew\)\}/);
+assert.doesNotMatch(html, /Simulation gratuite|jeu gratuit|hébergé gratuitement/);
+assert.match(html, /og:image:width" content="512"/);
+vm.runInContext(`
+  S=fresh();S.canton='VD';S.sex='f';S.name='Audit';S.dream='million';S.acct=true;S.mail.addr='audit@example.ch';S.m=24;S.cash=100000;S.job={f:'log',lvl:2,emp:'Culligan',sal:4500,since:0,tt:'Magasinier-technicien d’atelier'};menu=false;normalizeState();genOffers();
+  const clean=(label,h)=>{if(/undefined|NaN|\\[object/.test(h))throw new Error('vue sale '+label+' : '+(h.match(/.{0,60}(undefined|NaN|\\[object).{0,60}/)||[])[0])};
+  TABS.forEach(t=>{S.tab=t[0];render();clean(t[0],document.getElementById('view').innerHTML)});
+  S.tab='vie';VSUB.forEach(v=>{S.vsub=v[0];render();clean('vie/'+v[0],document.getElementById('view').innerHTML)});
+  S.tab='suisse';['phone','map','work','admin','assets','drive','sport','sponsor'].forEach(v=>{S.ext.view=v;clean('suisse/'+v,vExt())});
+  S.tab='biz';['ensemble','societe','personnel','contrats','locaux','marche','annuaire'].forEach(v=>{S.rp.view=v;clean('biz/'+v,vBiz())});
+  if(money(5.2)!=='CHF 5'||money(-54.4)!=='−CHF 54'||money(60.6)!=='CHF 61'||money(.75)!=='CHF 0,75')throw new Error('formats CHF cassés');
+  S.recap={from:'janvier',to:'février',months:1,total:-120,before:1000,after:1030,mail:0,events:[]};
+  if(!vRecap().includes('valorisations +CHF 150'))throw new Error('récap flux/valorisation incohérent');
+  S.cash='abc';S.wal=null;S.owe='x';S.infl=0;S.px={SMI:'abc'};S.hold={SMI:null};normalizeState();
+  if(!Number.isFinite(nw())||!Number.isFinite(S.cash)||S.infl!==1)throw new Error('sauvegarde corrompue non réparée');
+`, ctx);
+vm.runInContext(`
+  S=fresh();menu=false;document.getElementById('pname').value='Test';document.getElementById('page').value='16';document.getElementById('pbd').value='31';document.getElementById('pbm').value='1';
+  if(act('sex','f')!==false||S.sex)throw new Error('31 février accepté');
+  document.getElementById('pbd').value='29';act('sex','f');if(S.sex!=='f'||S.bd.d!==29||S.bd.m!==1)throw new Error('29 février refusé');
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.m=0;S.cash=100;menu=true;armed='mnew';
+  const menuHtml=vMenu();if(!menuHtml.includes('Annuler')||!menuHtml.includes('sauvegarde automatique'))throw new Error('menu annuler/autosave absent');
+  armed=false;menu=false;normalizeState();S.ext.news=[{m:0,t:'Test actu'}];S.ext.trophies={mission_permis16:0};S.ext.missions[0].prog=806.009;
+  const extHtml=vExt();if(extHtml.includes('undefined')||extHtml.includes('mission_permis16')||extHtml.includes('806.009'))throw new Error('téléphone/trophée/mission bruts');
+  const before=S.ext.phone.length;extPhone('Permis de conduire','Même alerte');extPhone('Permis de conduire','Même alerte');
+  if(S.ext.phone.length!==before+1)throw new Error('notification permis dupliquée');
+  const ach0=S.achNew||0;extTrophy('audit_test','Audit');if((S.achNew||0)!==ach0)throw new Error('badge succès extension incohérent');
+  S.m=108;S.ext.view='work';const work=vExt();if(!work.includes('disabled')||!work.includes('Il faut CHF'))throw new Error('actions extension impossibles non grisées');
+  S.ext.view='drive';const drive=vExt();if(!drive.includes('Permis d’élève requis'))throw new Error('permis Suisse RP activé trop tôt');
+  S.sp={id:'foot',t:0,lvl:0,sk:8,inj:0,club:null};S.ext.view='sport';const sport=vExt();
+  if(!sport.includes('Contrat pro ou semi-pro requis')||!sport.includes('Niveau 68/100 requis'))throw new Error('sport 5e ligue trop ouvert');
+`, ctx);
+vm.runInContext(`
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.acct=true;S.m=120;S.cash=100;S.owe=40720;S.pours=60;S.idle=156;menu=false;normalizeState();
+  if(!rescueNeeded()||!vHelp().includes('Plan de sortie'))throw new Error('plan de sortie absent');
+  act('helprescue','debt');if(S.owe>=40720||S.pours!==30)throw new Error('plan de dettes inefficace');
+  act('helprescue','job');if(!S.job||S.job.tmp!==6)throw new Error('emploi insertion absent');
+  S.job=null;S.cash=100;act('helprescue','soc');if(!S.soc)throw new Error('aide sociale express absente');
+  S.soc=false;act('helprescue','orp');if(!S.offers.length||S.vsub!=='emploi')throw new Error('ORP express absent');
+  S.imF={c:'all',t:'all',n:18};const im=vImmo();if(!im.includes('Afficher plus de biens'))throw new Error('immobilier afficher plus absent');
+  const loi=vLoisirs();if(!loi.includes('Rechercher un abonnement')||!loi.includes('Afficher plus'))throw new Error('loisirs filtre/afficher plus absents');
+  S.tab='vie';S.vsub='form';const formAudit=vVie();if(!formAudit.includes('Rechercher une formation'))throw new Error('formation filtre absent');
+`, ctx);
+
 
 console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring');
