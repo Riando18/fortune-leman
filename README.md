@@ -41,6 +41,14 @@ Jeu de simulation, sans lien avec les sociétés, les banques et les clubs cité
 - Les sauvegardes restent dans le navigateur du joueur (`localStorage`, clé `fortune-leman-4`). Les nouveaux champs ont des valeurs par défaut pour garder les anciennes parties compatibles.
 - Contrôle rapide : `node tests/smoke.mjs`.
 
+## Petits business et comptes épargne
+
+Quand le joueur a un peu d’argent de côté, il peut lancer jusqu’à deux petits business en parallèle de ses études ou de son emploi : aide IA aux commerces et artisans, nettoyage/débarras, aide au déménagement, jardinage, réparation de vélos, revente sneakers/cartes, photographie, coaching, location d’outils, food pop-up, en plus des activités déjà présentes. Chaque activité affiche mise de départ, âge minimum, catégorie, risque et fatigue ; les revenus mensuels varient, avec de mauvais mois possibles. Le joueur peut réinvestir pour passer au niveau 2 puis 3, arrêter proprement ou vendre l’activité et récupérer une partie de l’investissement.
+
+La mise et les agrandissements peuvent être financés depuis le compte courant ou depuis l’épargne. Depuis l’épargne, la poche **Business** est utilisée d’abord, puis les autres poches si nécessaire ; les boutons sont désactivés avec la raison quand le solde, l’âge, le nombre d’activités ou la limite mensuelle de retrait ne permet pas l’opération.
+
+Les comptes épargne sont séparés en poches d’objectifs : **Réserve**, **Impôts**, **Voiture**, **Appartement**, **Business** et un **objectif libre renommable**. Chaque poche a son solde, son objectif indicatif et son virement automatique mensuel optionnel. Les transferts courant ↔ poche se font par montants de CHF 100, 500, 1 000, 5 000 ou « Tout », les intérêts sont crédités chaque mois dans les poches, et les derniers mouvements sont affichés. Le total des poches reste le solde d’épargne utilisé dans la fortune nette ; les anciennes sauvegardes migrent leur ancien solde unique dans la poche Réserve.
+
 ## Version GTA RP Suisse
 
 Le jeu ajoute une économie suisse vivante, en **parodie fictive** : les entreprises portent leurs vrais noms (Culligan, Debrunner Acifer, Migros, Coop, Denner, Manor, CFF, La Poste, Swisscom, Sunrise, Salt, UBS, Raiffeisen, BCV, PostFinance, Banque Migros, Valiant, Banque Cler, neon, yuh, Helsana, CSS, SWICA, Concordia, Assura, Groupe Mutuel, AXA, Zurich, Helvetia, La Mobilière, Implenia, Bobst, Logitech, Nestlé, Novartis, Roche, CHUV…), avec badges textuels originaux aux couleurs évocatrices et slogans parodiques originaux. Aucun logo officiel n’est copié ou téléchargé ; les produits, prix, salaires et conditions sont des valeurs de jeu, pas des offres réelles.
