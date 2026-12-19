@@ -36,7 +36,7 @@ Jeu de simulation, sans lien avec les sociétés, les banques et les clubs cité
 
 ## Technique
 
-- Site statique hébergé gratuitement sur GitHub Pages, à l'adresse ci-dessus.
+- Site statique publié sur GitHub Pages, à l'adresse ci-dessus.
 - Le jeu tient principalement dans `index.html` ; `manifest.webmanifest` et `sw.js` permettent l'installation en application web et le secours hors ligne.
 - Les sauvegardes restent dans le navigateur du joueur (`localStorage`, clé `fortune-leman-4`). Les nouveaux champs ont des valeurs par défaut pour garder les anciennes parties compatibles.
 - Contrôle rapide : `node tests/smoke.mjs`.
@@ -76,4 +76,4 @@ Nouvel onglet **Suisse RP**, relié à l’accueil, aux alertes, au parcours, à
 
 Tests : `node tests/smoke.mjs` couvre notamment Rolex/Cremo/Polyval, fast-food/franchise/restaurant, Uber Eats, noir/redressement, impôts/acomptes/retard, poursuite/opposition/saisie, amende, téléphone/PNJ/mission/actualité, montre/crypto/terrain, permis 16/16,5/17/18 et règle des 12 mois, Philippe 5,0/5 + avis Real Madrid + tarifs, moniteur/auto-école, football pro/transfert/blessure/sponsor, hockey, sponsoring société et ancienne sauvegarde sans champ extension.
 
-Limites de cette extension : simulation simplifiée et volontairement jouable, pas un conseil fiscal/juridique/financier. Les règles du permis sont résumées pour le jeu ; les tarifs des autres auto-écoles, salaires, prix d’actifs, crypto, terrains et sponsoring sont fictifs. Aucune publication n’est faite depuis la copie de travail extension tant que la version précédente n’est pas confirmée en ligne.
+Limites de cette extension : simulation simplifiée et volontairement jouable, pas un conseil fiscal/juridique/financier. Les règles du permis sont résumées pour le jeu ; les tarifs des autres auto-écoles, salaires, prix d’actifs, crypto, terrains et sponsoring sont fictifs.
