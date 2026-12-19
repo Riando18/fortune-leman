@@ -301,7 +301,7 @@ vm.runInContext(`{
   x=extCompanySponsor(co.id,'FC Lausanne-Sport','maillot',true,0);
   if(!x.ok||x.monthly<=0||!S.ext.sponsorships.length)throw new Error('sponsoring maillot absent');
   const contract=x.contract,treasury0=co.treasury,rep0=co.rep;
-  extSponsorMonthly(()=>{});
+  extSponsorMonthly(()=>{},.5);
   if(contract.left!==23||co.treasury===treasury0||co.rep<=rep0)throw new Error('effets mensuels sponsoring absents');
   if(!extSponsorAction(contract.id,'activation',0).ok)throw new Error('activation sponsoring absente');
   x=extSponsorAction(contract.id,'renouveler',0);if(!x.ok||contract.renewals!==1)throw new Error('renouvellement sponsoring absent');
@@ -399,4 +399,87 @@ vm.runInContext(`{
 }`,ctx);
 
 
-console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs');
+
+// Desktop modules + tutoriel débutant + Guide/recherche + agences
+assert.match(html, /id="sidebar"/);
+assert.match(html, /id="top-find"/);
+assert.match(html, /id="crumb"/);
+assert.match(html, /@media\(min-width:1100px\)/);
+assert.match(html, /@media\(min-width:1600px\)/);
+assert.match(html, /max-width:1760px/);
+assert.match(html, /--accent:#63359b/);
+assert.match(html, /--lake:#087f8c/);
+assert.doesNotMatch(html, /jeu gratuit|simulation gratuite/i);
+vm.runInContext(`{
+  const clean2=(label,h)=>{if(/undefined|NaN|\\[object/.test(h))throw new Error('vue sale '+label+' : '+(h.match(/.{0,60}(undefined|NaN|\\[object).{0,60}/)||[])[0])};
+  // Tutoriel avant partie, navigation, pause/reprise/skip/relance sans effacer
+  S=fresh();menu=true;render();
+  if(!document.getElementById('view').innerHTML.includes('Comment jouer · Tutoriel débutant'))throw new Error('bouton tutoriel menu absent');
+  const cashTut=S.cash;act('help');if(S.tut!==0||menu)throw new Error('tutoriel avant partie non ouvert');
+  let h=vTut();clean2('tutoriel',h);if(!h.includes('étape 1 sur '+TUT.length)||!h.includes('M’y emmener')&&!h.includes('Commencer la création'))throw new Error('carte tutoriel incomplète');
+  act('tnext');if(S.tut!==1)throw new Error('tutoriel suivant absent');act('tprev');if(S.tut!==0)throw new Error('tutoriel précédent absent');
+  act('tpause');if(S.tut!==-1||!S.tutPaused)throw new Error('tutoriel pause absente');act('tresume');if(S.tut!==0||S.tutPaused)throw new Error('tutoriel reprise absente');
+  act('tskip');if(S.tut!==-1||S.tutDone!==1)throw new Error('tutoriel skip absent');act('help');if(S.tut!==0||S.cash!==cashTut)throw new Error('relance tutoriel efface ou échoue');
+  if(TUT.length<20)throw new Error('tutoriel trop court');
+  const tabIds=TABS.map(x=>x[0]),vsubIds=VSUB.map(x=>x[0]),extIds=['phone','map','work','admin','assets','drive','sport','sponsor'],rpViews=['ensemble','agences','societe','personnel','contrats','locaux','marche','annuaire'];
+  TUT.forEach((t,i)=>{if(!tabIds.includes(t.tab))throw new Error('destination tutoriel invalide '+i+' '+t.tab);if(t.vsub&&!vsubIds.includes(t.vsub))throw new Error('vsub tutoriel invalide '+i);if(t.ext&&!extIds.includes(t.ext))throw new Error('ext tutoriel invalide '+i);if(t.rpview&&!rpViews.includes(t.rpview))throw new Error('rpview tutoriel invalide '+i);if(!t.h||!t.p||!t.do||!t.dest)throw new Error('étape tutoriel incomplète '+i)});
+  const tutText=TUT.map(t=>t.h+' '+t.p+' '+t.do).join(' ');
+  ['modules','origine','Mois suivant','alertes','Prochaine étape','compte courant','poches','virement automatique','CV','candidatures','Petits business','chiffre d’affaires','agence','Suisse RP','Philippe','sponsoring','poursuites','crypto','sauvegarde','Recherche'].forEach(x=>{if(!tutText.includes(x))throw new Error('sujet tutoriel absent '+x)});
+
+  // Ancienne sauvegarde : tutoriel terminé déduit, agence inférée, pas de réouverture
+  const oldTut=JSON.parse(JSON.stringify(S));oldTut.canton='VD';oldTut.sex='f';oldTut.dream='million';delete oldTut.tut;delete oldTut.tutStep;delete oldTut.tutDone;delete oldTut.tutPaused;delete oldTut.agencyJoin;
+  oldTut.cos=[{n:'Studio Ancien',s:'agmkt',city:'Lausanne',emp:2,app:[],mach:0,rep:.8,avg:1000,caAvg:9000,age:12,legal:'sarl',capital:30000,treasury:20000}];
+  S=Object.assign(fresh(),oldTut);menu=false;normalizeState();render();
+  if(S.tut!==-1||S.tutDone!==1)throw new Error('ancienne sauvegarde rouvre le tutoriel');
+  if(!S.cos[0].agency||S.cos[0].agency.kind!=='marketing')throw new Error('ancienne agence non inférée');
+  if(!Number.isFinite(nw()))throw new Error('ancienne sauvegarde agence NaN');
+
+  // Desktop modules, raccourcis débutant, breadcrumb, recherche globale
+  h=vSidebar();clean2('sidebar',h);
+  ['Parcours','Suisse RP','Argent','Agences','Immobilier','Bourse','Crypto','Vie privée','Messagerie','Guide','Recherche','Réglages','Épargne','Petit business','Permis','Impôts','Sauvegarde'].forEach(x=>{if(!h.includes(x))throw new Error('module/raccourci absent '+x)});
+  moduleGo('biz:agences');if(S.tab!=='biz'||rpNormalize().view!=='agences')throw new Error('module agences incorrect');
+  moduleGo('ext:drive');if(S.tab!=='suisse'||extNormalize().view!=='drive')throw new Error('module permis incorrect');
+  moduleGo('vsub:rev');if(S.tab!=='vie'||S.vsub!=='rev')throw new Error('module petit business incorrect');
+  moduleGo('tab:banque');if(S.tab!=='banque')throw new Error('module banque incorrect');
+  h=vCrumb();clean2('crumb',h);if(!h.includes('Argent')||!h.includes('Banque'))throw new Error('fil Ariane incorrect '+h);
+  document.getElementById('top-find').value='agence';act('findtop');if(S.tab!=='find'||S.fq!=='agence')throw new Error('recherche globale desktop incorrecte');
+
+  // Guide débutant + recherche tutoriel/business/épargne/Suisse RP/agences
+  h=vGuideTab();clean2('guide',h);
+  ['Débutants : ne pas être perdu','Je suis perdu','Je n’ai pas d’argent','Je ne trouve pas de travail','Lancer un petit business','Épargner sans me perdre','Monter ou intégrer une agence','Petits business : lancer avec son épargne','Comptes épargne par objectifs','Agences : monter ou intégrer','Suisse RP : téléphone','Permis : Philippe','Impôts, poursuites et amendes','Recherche, guide, missions'].forEach(x=>{if(!h.includes(x))throw new Error('guide absent '+x)});
+  [['tutoriel','Tutoriel débutant'],['petit business','Petits business'],['épargne','Comptes épargne'],['suisse rp','Suisse RP'],['agence','Agences : créer ou intégrer']].forEach(([q,label])=>{S.fq=q;const fh=vFind();clean2('find '+q,fh);if(!fh.includes(label))throw new Error('recherche absente '+q+' -> '+label)});
+  findAct('findgo','bizview:agences|Agences');if(S.tab!=='biz'||rpNormalize().view!=='agences')throw new Error('recherche agence destination incorrecte');
+
+  // Agences : fonds insuffisants sans prélèvement, création, gestion, mandat, niveau, branche
+  S=fresh();S.canton='VD';S.sex='f';S.dream='million';S.m=60;S.bizAcct=true;S.acct=true;S.cash=1000;menu=false;normalizeState();
+  let r=agencyCreate('marketing','Studio Test','sarl',35000);
+  if(r.ok||S.cash!==1000||S.cos.length!==0)throw new Error('création agence fonds insuffisants prélève ou réussit');
+  S.cash=220000;r=agencyCreate('marketing','Studio Léman IA','sarl',35000);
+  if(!r.ok||!r.co.agency||r.co.agency.kind!=='marketing'||agencyClients(r.co)<2)throw new Error('création agence incorrecte '+JSON.stringify(r));
+  const co=r.co;h=rpBizAgences();clean2('hub agences',h);
+  ['Agences : créer ou intégrer','Créer ma propre agence','Intégrer une agence comme employé','Partenaire / franchisé','Signer un mandat','Gérer mon agence','Chiffre d’affaires','Trésorerie','Prospecter des clients','Adecco','Manpower','Randstad','Interiman','Migros','La Poste'].forEach(x=>{if(!h.includes(x))throw new Error('hub agence absent '+x)});
+  const clients0=agencyClients(co);r=agencyProspect(co,0);if(!r.ok||agencyClients(co)!==clients0+1)throw new Error('prospection agence incorrecte '+JSON.stringify(r));
+  co.agency.prospectM=0;const contracts0=rpNormalize().contracts.length;r=agencyMandate('client');if(!r.ok||rpNormalize().contracts.length!==contracts0+1)throw new Error('mandat client agence incorrect');
+  S.props.p1.n=1;r=agencyMandate('immo');if(!r.ok||!IM().ag)throw new Error('mandat gérance incorrect');
+  while(co.staff.length<3)rpHire(co,'vente');co.age=24;co.treasury=120000;r=agencyLevelUp(co);if(!r.ok||co.agency.level!==2)throw new Error('niveau agence incorrect '+JSON.stringify(r));
+  const sites0=co.sites.length;r=agencyBranch(co);if(!r.ok||co.agency.branches!==2||co.sites.length!==sites0+1)throw new Error('branche agence incorrecte '+JSON.stringify(r));
+  if(!Number.isFinite(dem(co))||dem(co)<=0)throw new Error('demande agence NaN');
+
+  // Intégrer comme employé : salaire, commission, progression
+  S.job=null;S.study=null;S.ind=null;S.dip={cfc:'com'};S.xp=36;r=agencyJoin('adecco',0);
+  if(!r.ok||!S.job||S.job.emp!=='Adecco'||!S.agencyJoin)throw new Error('intégration employé agence incorrecte '+JSON.stringify(r));
+  const cashJoin=S.cash;agencyMonthly(()=>{},{});if(!(S.cash>cashJoin)||!(S.agencyJoin.totalCom>0))throw new Error('commission agence absente');
+  S.agencyJoin.since=S.m-12;const sal0=S.job.sal;agencyMonthly(()=>{},{});if(S.agencyJoin.level!==2||S.job.sal<=sal0)throw new Error('progression agence employé absente');
+
+  // Partenaire local + franchise marque + fonds insuffisants + vente
+  S.job=null;S.agencyJoin=null;S.cash=320000;const cos0=S.cos.length;r=agencyPartner('voyage','Voyages Test Léman',0);
+  if(!r.ok||!r.co.agency.partner||!r.co.agency.franchise)throw new Error('partenaire agence incorrect '+JSON.stringify(r));
+  if(!rpNormalize().contracts.some(c=>c.coId===r.co.id&&c.kind==='fournisseur'&&/Redevance/.test(c.label)))throw new Error('redevance partenaire absente');
+  const partnerCo=r.co;S.cash=320000;r=rpFranchise('poste');if(!r.ok||!r.co.agency||r.co.agency.franchise!=='poste')throw new Error('franchise agence locale incorrecte '+JSON.stringify(r));
+  S.cash=10;const cos1=S.cos.length;r=rpFranchise('migros');if(r.ok||S.cos.length!==cos1||S.cash!==10)throw new Error('franchise fonds insuffisants prélève ou réussit');
+  S.cash=1000;const cashSell=S.cash;r=agencySell(partnerCo);if(!r.ok||S.cos.includes(partnerCo)||S.cash<=cashSell)throw new Error('vente agence incorrecte '+JSON.stringify(r));
+  h=rpBizAgences();clean2('hub agences final',h);
+  if(!Number.isFinite(nw())||!Number.isFinite(S.cash))throw new Error('état agences NaN');
+}`,ctx);
+
+console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant et agences créer/intégrer/partenaire/mandats');
