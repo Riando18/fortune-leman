@@ -1,6 +1,6 @@
 # Fortune Léman — Construis ta vie en Suisse
 
-Jeu gratuit de simulation de vie et de finances en Suisse, de 16 à 65 ans : origines et statuts, formations, emploi, logement, voiture, bourse, immobilier, entreprises, réputation et fortune.
+Simulation de vie et de finances en Suisse, de 16 à 65 ans : origines et statuts, formations, emploi, logement, voiture, bourse, immobilier, entreprises, réputation et fortune.
 
 **Jouer : https://riando18.github.io/fortune-leman/**
 
