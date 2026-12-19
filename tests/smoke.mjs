@@ -146,4 +146,75 @@ vm.runInContext(`
   if(!PATHS.every(x=>pathButtons(x.id).length>0)) throw new Error('une voie est fermée');
 `, ctx);
 
-console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap');
+
+// GTA RP Suisse : carrière, sociétés, marques réelles, PME, locaux, famille
+vm.runInContext(`
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.acct=true;S.m=96;S.cash=500000;S.pro=92;S.dip={cfc:'log'};menu=false;normalizeState();
+  const logi=rpLogiApply('culligan',0);
+  if(!logi.ok||S.job.emp!=='Culligan'||!/Magasinier-technicien/.test(S.job.tt)) throw new Error('poste Culligan logisticien absent');
+  if(!rpLogiPanel().includes('Debrunner Acifer')||!rpLogiPanel().includes('ActiveWhere/SAP')||!rpLogiPanel().includes('CHUV')) throw new Error('catalogue logisticien incomplet');
+  S.job={f:'log',lvl:2,emp:'Culligan',sal:4500,since:60,tt:'Magasinier-technicien d’atelier'};S.lastRaise=-99;
+  let x=rpCareerAsk(5200,'responsabilites',0);if(x.kind!=='accepted'||S.job.sal!==5200)throw new Error('augmentation acceptée absente');
+  S.lastRaise=-99;x=rpCareerAsk(5400,'resultats',.45);if(x.kind!=='counter'||!S.rp.career.offer)throw new Error('contre-proposition absente '+JSON.stringify(x));
+  x=rpCareerAccept();if(!x.ok||S.job.sal<=5200)throw new Error('acceptation contre-proposition absente');
+  S.lastRaise=-99;x=rpCareerAsk(9000,'anciennete',.99);if(x.kind!=='refused'||!S.rp.career.promise)throw new Error('refus/promesse absents');
+  x=rpResignAsk(0);if(x.kind!=='counteroffer')throw new Error('contre-offre démission absente');
+  x=rpResignLeave();if(!x.ok||S.job)throw new Error('départ négocié absent');
+
+  S.cash=600000;S.cos=[];S.rp.coId=null;
+  const ri=rpCreateCompany('net','Nettoyage Riando','ri',25000).co;
+  const sarl=rpCreateCompany('log','Léman Logistique','sarl',80000).co;
+  const sa=rpCreateCompany('inf','Léman Tech','sa',150000).co;
+  if(S.cos.length!==3||ri.legal!=='ri'||sarl.legal!=='sarl'||sa.legal!=='sa'||!sarl.ide.startsWith('CHE-'))throw new Error('formes juridiques absentes');
+  sarl.treasury=90000;const cashBefore=S.cash,div=rpDividend(sarl,10000);
+  if(!div.ok||sarl.treasury!==80000||S.cash!==cashBefore+8500)throw new Error('trésorerie/dividende incorrects');
+  const staffBefore=sarl.staff.length,saStaff=sa.staff.length,h=rpHire(sarl,'rh');
+  if(!h.ok||sarl.staff.length!==staffBefore+1||sa.staff.length!==saStaff||sarl.staff.some(e=>sa.staff.includes(e)))throw new Error('personnels non séparés');
+  const app=rpAddApprentice(sarl,'CFC');if(!app.ok)throw new Error('apprenti absent');
+  app.app.left=1;app.app.skill=90;const empBefore=sarl.emp;rpApprenticeDone(sarl,app.app,()=>{});
+  if(sarl.emp!==empBefore+1||!sarl.staff.some(e=>e.n===app.app.pn))throw new Error('apprenti diplômé non embauché');
+
+  const cul=rpBrandService('culligan',1,sarl.id,0);
+  if(!cul.ok||!S.rp.contracts.some(c=>c.partner==='Culligan'&&c.kind==='fournisseur'))throw new Error('fontaine Culligan absente');
+  const deb=rpBrandService('debrunner',2,sarl.id,0);
+  if(!deb.ok||!S.rp.events.some(e=>/Debrunner Acifer/.test(e.t)))throw new Error('commande Debrunner absente');
+  if(!rpSwitchLam('assura').ok||S.rp.lamBrand!=='assura'||S.lam!==.93)throw new Error('changement caisse absent');
+  if(!rpSwitchBank('bcv').ok||S.bank!=='bc')throw new Error('changement banque absent');
+  const ann=rpBizAnnuaire();
+  if(!ann.includes('Culligan')||!ann.includes('Debrunner Acifer')||!ann.includes('Helsana')||ann.includes('AquaLéman')||ann.includes('Migrouille'))throw new Error('annuaire marques incorrect');
+
+  const pme=S.rp.pmes.find(p=>p.state==='active');pme.hiddenDebt=12345;pme.known=false;S.cash=1000000;
+  const bought=rpBuyPme(pme.id,rpPmePrice(pme),true,0);
+  if(!bought.ok||bought.hidden!==12345||bought.co.debt<12345||bought.co.staff.length<pme.emp)throw new Error('rachat PME/dette cachée incorrect');
+  sarl.treasury=500000;const pme2=S.rp.pmes.find(p=>p.state==='active');pme2.known=true;const empMerge=sarl.emp,merge=rpMerge(sarl.id,pme2.id);
+  if(!merge.ok||sarl.emp<=empMerge||pme2.state!=='merged')throw new Error('fusion PME absente');
+
+  sarl.treasury=500000;const built=rpSiteAction(sarl,'build');if(!built.ok||built.site.state!=='chantier')throw new Error('construction local absente');
+  built.site.state='actif';built.site.left=0;const oldSite={id:'old-site',n:'Ancien dépôt',city:'Lausanne',kind:'own',cap:10,rent:0,value:700000,mort:200000,main:false,state:'actif'};sarl.sites.push(oldSite);
+  const mv=rpSiteAction(sarl,'move',built.site.id);if(!mv.ok||!built.site.main)throw new Error('déménagement absent');
+  const sold=rpSiteAction(sarl,'sellold');if(!sold.ok||sarl.sites.includes(oldSite))throw new Error('vente ancien local absente');
+
+  S.partner={n:'Test Partenaire',since:0,live:true,mar:false};S.cash=300000;
+  if(!rpSetRegime('separation').ok||S.rp.family.regime!=='separation')throw new Error('séparation de biens absente');
+  const dv=rpDivorce();if(!dv.ok||S.partner||dv.regime!=='separation')throw new Error('divorce séparation absent');
+  S.nat='Portugal';const fb=rpForeignBuy('maison',true);if(!fb.ok||!S.rp.foreign.length)throw new Error('bien pays origine absent');
+  rpRep('clients',5);rpRep('banque',-3);
+  if(S.rp.rep.clients<=55||S.rp.rep.banque>=55)throw new Error('réputation par cercles absente');
+
+  const oldCo={n:'Ancienne PME',s:'log',city:'Lausanne',emp:3,app:[{t:'CFC',n:'Logisticien',left:12}],mach:1,rep:.8,avg:2000,caAvg:30000,age:24,last:null};
+  S.cos=[oldCo];S.rp.coId=null;normalizeState();
+  if(!oldCo.id||oldCo.staff.length!==3||!oldCo.sites.length||oldCo.treasury==null||!oldCo.app[0].pn)throw new Error('migration ancienne société absente');
+  S.sit=null;S.mom=[];S.job=null;const rep=next();
+  if(!rep||S.rp.eco.cycle==null||!S.rp.pmes.length)throw new Error('boucle mensuelle RP absente');
+`, ctx);
+
+
+vm.runInContext(`
+  S.tab='biz';['ensemble','societe','personnel','contrats','locaux','marche','annuaire'].forEach(v=>{S.rp.view=v;const h=vBiz();if(h.length<300||!h.includes('Suisse RP'))throw new Error('vue entreprises '+v+' absente')});
+  S.tab='immo';if(!vImmo().includes('pays d’origine'))throw new Error('vue immobilier RP absente');
+  S.tab='priv';S.psub='moi';if(!vPriv().includes('séparation de biens'))throw new Error('vue famille RP absente');
+  S.tab='vie';S.vsub='emploi';S.job={f:'log',lvl:2,emp:'Culligan',sal:4500,since:0,tt:'Magasinier-technicien d’atelier'};if(!vVie().includes('Carrière et négociation'))throw new Error('vue carrière absente');
+  render();
+`, ctx);
+
+console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet');
