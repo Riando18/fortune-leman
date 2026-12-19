@@ -40,3 +40,21 @@ Jeu de simulation, sans lien avec les sociétés, les banques et les clubs cité
 - Le jeu tient principalement dans `index.html` ; `manifest.webmanifest` et `sw.js` permettent l'installation en application web et le secours hors ligne.
 - Les sauvegardes restent dans le navigateur du joueur (`localStorage`, clé `fortune-leman-4`). Les nouveaux champs ont des valeurs par défaut pour garder les anciennes parties compatibles.
 - Contrôle rapide : `node tests/smoke.mjs`.
+
+## Version GTA RP Suisse
+
+Le jeu ajoute une économie suisse vivante, en **parodie fictive** : les entreprises portent leurs vrais noms (Culligan, Debrunner Acifer, Migros, Coop, Denner, Manor, CFF, La Poste, Swisscom, Sunrise, Salt, UBS, Raiffeisen, BCV, PostFinance, Banque Migros, Valiant, Banque Cler, neon, yuh, Helsana, CSS, SWICA, Concordia, Assura, Groupe Mutuel, AXA, Zurich, Helvetia, La Mobilière, Implenia, Bobst, Logitech, Nestlé, Novartis, Roche, CHUV…), avec badges textuels originaux aux couleurs évocatrices et slogans parodiques originaux. Aucun logo officiel n’est copié ou téléchargé ; les produits, prix, salaires et conditions sont des valeurs de jeu, pas des offres réelles.
+
+Systèmes jouables reliés :
+
+- **Carrière** : évaluation, fourchette de marché, demande d’augmentation avec montant et argument, acceptation, contre-proposition, prime/formation/titre/vacances, promesse, démission, contre-offre et départ négocié.
+- **Logisticien CFC** : offres chez Culligan (magasinier-technicien d’atelier, réception, montage de têtes d’adoucisseur, colonnes de déminéralisation, ActiveWhere/SAP, chargement, backup gestionnaire), Debrunner Acifer, Migros, Coop, Denner, Manor, CFF, La Poste, Nestlé, Implenia, Bobst, Logitech, Novartis, Roche, Swisscom, Sunrise, Salt, CHUV et PME transport/entreposage, avec tâches, horaires, salaires de jeu et progression vers chef d’équipe, responsable dépôt et supply chain.
+- **Sociétés** : nom libre, raison individuelle / Sàrl / SA, capital, registre et IDE fictifs, TVA/AVS simplifiées, trésorerie séparée, dettes, crédit, salaire dirigeant, dividendes, transformation, liquidation/faillite et responsabilité selon la forme.
+- **Personnel** : employés et apprentis nommés par société, organigramme direction/RH/finance/production/logistique/vente/service client/formateur/assistant, recrutement, licenciement, promotion, formation, directeur et délégation, progression et réussite des apprentis.
+- **Clients et fournisseurs** : contrats nommés, devis/factures/impayés simplifiés, satisfaction et dépendance. Culligan propose fontaines réseau/bonbonne, adoucisseurs Avenew/Evolife/Modernity, purificateur, analyse/devis, location/achat, installation, bonbonnes/sel/filtres, entretien/réparation, contrats Privilège/Confort Plus et SAV. Debrunner Acifer propose compte pro, devis et commandes bâtiment/sanitaire/chauffage/eau-gaz/acier/outils/EPI, délais et livraison chantier.
+- **Économie vivante** : PME IA persistantes qui naissent, croissent, déclinent, font faillite ou se vendent ; due diligence, dettes cachées, négociation, financement, rachat avec employés/contrats/locaux, fusion, franchises et agences de grandes marques.
+- **Locaux** : bail et capacité, achat ou construction de bâtiment, permis/retards/dépassements simplifiés, déménagement coûteux, vente ou location de l’ancien site, plusieurs sites.
+- **Immobilier et vie** : maisons/appartements, rénovation/PPE simplifiée, achat ou construction au pays d’origine avec gestion à distance/devise/fiscalité, marketplace achat-revente, fatigue/vacances/voyages, réputation par cercles, justice avec effets sur emploi, permis, crédit et entreprise.
+- **Famille** : contrat de mariage, participation aux acquêts, séparation de biens, communauté de biens, séparation/divorce, garde, pension et liquidation simplifiée de l’entreprise, de l’immobilier et des dettes.
+
+Limites : simulation simplifiée, pas un conseil juridique, fiscal, financier ou professionnel. Les règles administratives, prix, salaires, primes, contrats et événements sont des ordres de grandeur de jeu. Les anciennes sauvegardes `fortune-leman-4` sont migrées sans reset : sociétés, employés, apprentis et biens reçoivent des identifiants et valeurs par défaut.
