@@ -190,3 +190,9 @@ Sauvegarde `fortune-leman-4` compatible, desktop PC d’abord, téléphone en te
 - **Polish PC et équilibrage** : interface grand écran moins chargée, hiérarchie visuelle, cartes/espacements/typographie, menus principaux/secondaires clairs, états vides, boutons/actions importantes visibles, détails repliés, responsive téléphone, accessibilité focus/reduced-motion, objectifs courts/moyens/longs, événements plafonnés, récompenses visibles, coûts réalistes.
 
 Sauvegarde `fortune-leman-4` compatible, menu Accueil/Vie/Carrière/Business/Argent/Recherche-objectifs, Talents secondaire, desktop PC d’abord. Simulation simplifiée, pas un conseil juridique/fiscal/financier.
+
+- **Sauvegardes multiples et code personnel** : six emplacements nommés (partie sérieuse, scam, manager, business, employé, libre), enregistrer/charger/dupliquer/supprimer avec confirmation, anciennes sauvegardes `fortune-leman-4` compatibles, code personnel à copier/coller pour changer de PC ou téléphone.
+- **Événements rares marrants** : héritage, rencontre qui change tout, scandale local, opportunité unique, contrôle surprise et coup de chance, plafonnés pour rester rares, journal de vie et effets argent/réputation/réseau.
+- **Sons discrets optionnels** : mail Outlook, salaire reçu, promotion, alerte et réussite, avec mute, sans son automatique agressif à l’ouverture.
+- **Tutoriel vivant et équilibrage fun** : première partie guidée sans bloquer, prochaine étape visible, objectifs courts/moyens/longs, coûts réalistes, récompenses visibles et envie de faire « encore un mois ».
+- **Polish PC** : cartes de sauvegarde lisibles sur grand écran, grille responsive téléphone, hiérarchie plus claire, aucun ami/classement multijoueur ajouté dans cette vague.
