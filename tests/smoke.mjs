@@ -928,9 +928,9 @@ vm.runInContext(`
  eh=specBossPanel(bizCo);clean3('cahier patron panel',eh);if(!eh.includes('Cahiers des charges collaborateurs'))throw new Error('panneau cahier patron absent');
  // CV vivant, annonce, sans CFC, entretien exigences salariales
  S.cv={sk:[0,1,4],m:S.m};cvSyncExperience();eh=vCV();clean3('cv vivant',eh);
- if(!eh.includes('CV vivant')||!eh.includes('Expériences sur le CV')||!eh.includes('Culligan')||!eh.includes('PDF CV Outlook'))throw new Error('CV vivant absent');
- wr=cvPdf('cv');if(!wr.ok||!creditNormalize().outlook.attachments.some(a=>a.name==='cv.pdf'))throw new Error('PDF CV absent');
- wr=cvPdf('lettre');if(!wr.ok||!creditNormalize().outlook.attachments.some(a=>a.name.includes('lettre')))throw new Error('PDF lettre absent');
+ if(!eh.includes('CV vivant')||!eh.includes('Expériences sur le CV')||!eh.includes('Culligan')||!eh.includes('CV Word / PDF'))throw new Error('CV vivant absent');
+ wr=cvPdf('cv');if(!wr.ok||!/Word/.test(wr.text)||!/Outlook sert seulement/.test(wr.text)||!workState().cv.letter.preview.includes('CV —'))throw new Error('CV Word/PDF absent');
+ wr=cvPdf('lettre');if(!wr.ok||!/Word/.test(wr.text)||!workState().cv.letter.preview.includes('LETTRE DE MOTIVATION'))throw new Error('lettre Word/PDF absente');
  genOffers();const adOffer=S.offers.find(o=>o.lvl>=2)||S.offers[0];const ad=jobAdDetails(adOffer);eh=offDet(adOffer);clean3('annonce détaillée',eh);
  if(!eh.includes('Annonce en ligne')||!eh.includes('salaire indicatif')||!eh.includes('taux')||!eh.includes('13e')||!eh.includes('exigence salariale'))throw new Error('annonce détaillée absente');
  const noCfcOffer={f:'log',lvl:2,emp:'Culligan',ef:1,rx:0,sal13:true,holidays:25};delete S.dip.cfc;S.xp=36;workState().interim.missions=3;workState().interim.reputation=85;
@@ -1087,4 +1087,108 @@ vm.runInContext(`
 `, ctx);
 
 
-console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA Suisse complet, extension Vie suisse travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs, business demandés, rivalité/PNJ/compétences, associés bras droits, rachats/groupe/filiale/fusion, expansion internationale, contacts/mariage agent de joueurs, employé toute sa vie et demandes des employés côté patron, organisation/secteurs/dépôts/apprentis/managers/recrutement/capacité, manager salarié multi-sites, homme/femme, TWINT/Revolut/PayPal, TVA/fournisseurs/retours/La Poste, commandes en ligne, prêts/leasing/fiches/notes de frais/budgets annuels/Outlook CC signatures PDF/bulletins livraison/apprentis qualifiés/argent sale scam prête-nom black/défiscalisation/actifs valeur/essence voiture/postes bureaux grande entreprise CEO CFO COO RH IT logistique, relations internes promotion, apprentis absences avertissements plan rupture, intérim agences missions mieux payées conversion CDI, cahiers des charges PDF avenant surcharge, CV vivant annonces entretien exigences salariales, recrutement deux camps CV candidats budget, entreprise en difficulté faillite salaires retardés ORP, responsabilités poste paie stock RH finance logistique manager, postes supplémentaires qualité sécurité juridique acheteur stratégique production maintenance stock transport SAV data projets communication RSE audit adjoint incarnables recrutables, marché emploi vivant entreprises offres contre-offre débauchage, signature contrat cahier des charges avenant refus négociation, polish PC hiérarchie cartes accessibilité responsive objectifs court moyen long, finition tutoriel/difficultés/scénarios/journal/téléphone/carte/accessibilité, sauvegardes multiples nommées dupliquer supprimer confirmation, code personnel export import, sons discrets mute mail salaire promotion alerte réussite, événements rares plafonnés héritage rencontre scandale opportunité contrôle, tutoriel vivant sans bloquer, équilibrage fun encore un mois, polish PC responsive, longue durée 16-65 sans undefined NaN');
+// Libre arbitre, réinsertion, reconversion, formation, lettre Word/PDF, CV mensonger, postuler sans qualification
+vm.runInContext(`
+ const cleanFree=(label,html)=>{if(/undefined|NaN/.test(html))throw new Error('undefined/NaN '+label);return html};
+ S=fresh();S.canton='VD';S.sex='m';S.name='LibreTest';S.dream='million';S.m=24;S.cash=30000;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();
+ startStudy('gym');if(!S.study||S.study.k!=='gym')throw new Error('gymnase départ absent');
+ let fr=freeAct('switch');if(!fr.ok||S.study)throw new Error('arrêt études absent '+JSON.stringify(fr));
+ startStudy('cfc','log',null,false,'Culligan');if(!S.study||S.study.k!=='cfc'||S.study.f!=='log')throw new Error('arrêt études -> CFC absent');
+ fr=freeAct('pause');if(!fr.ok||S.study||!freeNormalize().paused)throw new Error('pause CFC absente');
+ fr=freeAct('resume');if(!fr.ok||!S.study||S.study.f!=='log')throw new Error('reprise CFC absente');
+ fr=freeAct('switch');startStudy('cfc','com',null,false,'Migros');
+ if(!S.study||S.study.f!=='com')throw new Error('abandon CFC -> autre CFC absent');
+ fr=freeAct('work');if(!fr.ok||S.study||S.vsub!=='emploi')throw new Error('travailler sans diplôme absent');
+ // Reprise adulte + passerelle
+ S.m=168;S.dip.matu=null;normalizeState();S.vsub='form';
+ let formHtml=cleanFree('formation adulte',vVie());
+ if(!formHtml.includes('Libre arbitre, réinsertion et formation')||!formHtml.includes('Gymnase pour adultes'))throw new Error('reprise adulte absente');
+ S.dip.matu='pro';formHtml=vVie();if(!formHtml.includes('Passerelle maturité professionnelle'))throw new Error('passerelle absente');
+ startStudy('passerelle');if(!S.study||S.study.k!=='passerelle')throw new Error('passerelle start absent');
+ freeAct('quit');freeAct('quit');if(S.study)throw new Error('arrêt définitif absent');
+ // Réinsertion : bilan, stage, ORP/RI, validation, retour
+ S.job=null;S.chom=0;S.soc=false;S.xp=48;S.cash=30000;
+ if(!freeAct('bilan').ok)throw new Error('bilan absent');
+ if(!freeAct('stage').ok||!S.job||!freeNormalize().measure)throw new Error('stage réinsertion absent');
+ for(let i=0;i<3;i++)freeTick(()=>{});
+ if(freeNormalize().measure)throw new Error('fin mesure réinsertion absente');
+ S.job=null;if(!freeAct('validation',.1).ok||S.dip.cfc!=='log')throw new Error('validation acquis absente');
+ if(!freeAct('retour').ok)throw new Error('retour progressif absent');
+ if(!freeAct('orp').ok)throw new Error('ORP absent');
+ S.cash=1000;if(!freeAct('ri').ok||!S.soc)throw new Error('revenu insertion absent');
+ // Formation annexe adaptée logisticien + expiration/renouvellement + financement + temps partiel
+ S.soc=false;S.cash=50000;S.job={f:'log',lvl:2,emp:'Culligan',sal:5000,since:S.m-24,sal13:true,grade:2,contract:'CDI'};normalizeState();
+ const rec=freeRecommended();if(!rec.some(x=>x.id==='cariste')&&!rec.some(x=>x.id==='sap_erp'))throw new Error('formation adaptée logisticien absente '+rec.map(x=>x.id));
+ if(!freeAct('finance',.1).ok)throw new Error('financement employeur absent');
+ if(!freeAct('parttime').ok||!S.job.partTime||S.job.sal!==4000)throw new Error('temps partiel formation absent');
+ act('train','cariste');if(!S.train||S.train.id!=='cariste')throw new Error('formation cariste start absente');
+ S.train.left=1;trainTick(()=>{});if(!S.dip.cariste||!freeNormalize().certs.cariste)throw new Error('certificat cariste/renouvellement absent');
+ freeNormalize().certs.cariste=S.m-1;if(!freeCertExpired('cariste'))throw new Error('expiration certificat absente');
+ act('train','cariste');if(!S.train||S.train.id!=='cariste')throw new Error('renouvellement certificat absent');
+ S.train.left=1;trainTick(()=>{});
+ // Lettre Word/PDF, Outlook seulement envoi, mensonges CV
+ S.cv={sk:[],m:S.m};S.offers=[{f:'log',lvl:2,emp:'Culligan',city:'Le Mont-sur-Lausanne',ct:'VD',ef:1,rx:0,src:'jobs.ch'}];S.apN=0;
+ if(!freeAct('letter:tone:ambitieux').ok||!freeAct('letter:target:ciblee').ok)throw new Error('ton/cible lettre absent');
+ const lw=freeAct('letter:word');if(!lw.ok||!/Word/.test(lw.text)||!/Outlook sert seulement/.test(lw.text))throw new Error('lettre Word/PDF absent '+JSON.stringify(lw));
+ const ls=freeAct('letter:send');if(!ls.ok||!/Outlook est la boîte mail/.test(ls.text))throw new Error('envoi Outlook lettre absent');
+ const cvHtml=cleanFree('CV lettre',vCV());
+ if(!cvHtml.includes('CV Word / PDF')||!cvHtml.includes('Lettre de motivation Word / PDF')||cvHtml.includes('PDF CV Outlook')||cvHtml.includes('PDF lettre Outlook'))throw new Error('libellés Word/Outlook incorrects');
+ if(!freeAct('lie:exp').ok||!freeAct('lie:cert').ok||cvLieLevel()<3)throw new Error('mensonges CV gradués absents');
+ if(!freeAct('lie:confess').ok||cvLieLevel()!==0)throw new Error('avouer/corriger CV absent');
+ // Postuler sans qualification : bouton actif, chances faibles, candidature part
+ S=fresh();S.canton='VD';S.sex='m';S.name='SansQualif';S.dream='million';S.m=36;S.cash=5000;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();
+ S.cv={sk:[],m:S.m};S.offers=[{f:'bat',lvl:1,emp:'Entreprise peinture',city:'Lausanne',ct:'VD',ef:1,rx:24,src:'jobs.ch',tt:'Aide-peintre AFP'}];S.apN=0;S.vsub='emploi';
+ const empHtml=cleanFree('emploi sans qualif',vVie());
+ if(!empHtml.includes('Postuler')||empHtml.includes('qualification insuffisante'))throw new Error('postuler sans qualification affichage incorrect');
+ const pLow=chance(S.offers[0]);if(!(pLow>0&&pLow<.35))throw new Error('chances faibles sans qualification incorrectes '+pLow);
+ const pendBefore=S.pend.length;act('apply','0');
+ if(S.pend.length!==pendBefore+1)throw new Error('candidature sans qualification non envoyée');
+ if(!freeAct('spontaneous').ok)throw new Error('candidature spontanée absente');
+ // Impossible : causes exactes au clic
+ S.acct=false;S.mail.addr=null;S.offers=[{f:'med',lvl:5,emp:'CHUV',city:'Lausanne',ct:'VD',ef:1,rx:0,src:'jobs.ch'}];S.apN=0;
+ const causes=applyCauses(S.offers[0]).join(' · ');
+ if(!/compte bancaire/.test(causes)||!/adresse e-mail/.test(causes)||!/légal\\/sécurité strict/.test(causes))throw new Error('causes candidature impossible incomplètes '+causes);
+ // Ancienne sauvegarde sans free/letter/lies
+ const oldFree=JSON.parse(JSON.stringify(S));delete oldFree.free;S=Object.assign(fresh(),oldFree);normalizeState();
+ if(!S.free||!workState().cv.letter||!workState().cv.lies)throw new Error('migration libre arbitre/lettre absente');
+ cleanFree('panneau libre',freePanel()+letterPanel());
+ // Début réaliste CHF 200 école
+ S=fresh();S.canton='VD';S.sex='m';S.name='Debut200';S.dream='million';S.m=0;S.cash=200;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();
+ const startHtml=startProgressionPanel();if(!startHtml.includes('argent de poche')||!startHtml.includes('ordinateur d’occasion')||!startHtml.includes('micro-business en ligne'))throw new Error('progression début absente');
+ let locked=freeAct('real:microonline');if(locked.ok||!/ordinateur requis/.test(locked.text))throw new Error('micro-business sans ordinateur non verrouillé');
+ locked=freeAct('real:pcocc');if(locked.ok||!/petits jobs/.test(locked.text))throw new Error('ordinateur sans budget message absent');
+ if(!freeAct('real:pocketjob',.9).ok||S.cash<=200)throw new Error('petit job début absent');
+ S.cash=400;if(!freeAct('real:pcocc').ok||freeNormalize().start.pc!==1)throw new Error('ordinateur occasion absent');
+ S.cash=400;if(!freeAct('real:onlinecourse',.9).ok||freeNormalize().start.online<1)throw new Error('formation en ligne absente');
+ locked=freeAct('real:microonline');if(locked.ok||!/capital de départ/.test(locked.text))throw new Error('micro-business capital message absent');
+ S.cash=500;if(!freeAct('real:microonline').ok||!freeNormalize().start.micro)throw new Error('micro-business en ligne absent');
+ const bigLock=rpCreateCompany('log','Gros Business Test','sarl',70000);if(bigLock.ok||!/Gros business verrouillé|avant 18 ans/.test(bigLock.text))throw new Error('gros business début non verrouillé '+JSON.stringify(bigLock));
+ S.fq='';const guideHtml=guidePanel();cleanFree('guide',guideHtml);
+ if(!guideHtml.includes('Guide / aide-mémoire')||!guideHtml.includes('où trouver quoi')||!guideHtml.includes('Parcours débutant')||!guideHtml.includes('Glossaire simple')||!guideHtml.includes('Je suis bloqué')||!guideHtml.includes('franchise'))throw new Error('guide aide-mémoire absent');
+ S.fq='franchise';if(!guidePanel().includes('Franchise'))throw new Error('recherche guide absente');S.fq='';
+ if(!vFind().includes('Guide / aide-mémoire'))throw new Error('guide absent Recherche/objectifs');
+ // Vie réelle suisse
+ S.job={f:'log',lvl:2,emp:'Culligan',sal:4500,since:S.m,sal13:false,perf:60};S.study=null;normalizeState();
+ const realHtml=realLifePanel();cleanFree('vie réelle',realHtml);
+ if(!realHtml.includes('13e salaire non automatique')||!realHtml.includes('12 salaires')||!realHtml.includes('Chômage : pas 100 %')||!realHtml.includes('franchise, quote-part, subside')||!realHtml.includes('dossier/garant/caution')||!realHtml.includes('assurance jeune conducteur')||!realHtml.includes('Trou CV')||!realHtml.includes('places limitées'))throw new Error('panneau vie réelle incomplet');
+ if(!freeAct('real:gap').ok||!freeNormalize().gapPrepared)throw new Error('trou CV absent');
+ const hous=freeAct('real:housing');if(!/Dossier logement|Refus logement/.test(hous.text))throw new Error('logement dossier/refus absent');
+ S.job.sal=2500;const hous2=freeAct('real:housing');if(hous2.ok||!/Refus logement probable/.test(hous2.text))throw new Error('refus loyer trop élevé absent');
+ S.job.sal=4500;const vac=freeAct('real:vacation',.1);if(!/Vacances/.test(vac.text))throw new Error('vacances vie réelle absentes');
+ if(!freeAct('real:overtime').ok)throw new Error('heures sup vie réelle absentes');
+ S.cash=5000;S.dip.permis=0;const pm=freeAct('real:permitmock',.9);if(pm.ok||!/Examen blanc permis raté/.test(pm.text))throw new Error('échec examen blanc absent');
+ if(!freeAct('real:healthcert').ok)throw new Error('certificat médical absent');
+ const lc=freeAct('real:loancheck');if(!lc.text.includes('Banque'))throw new Error('refus pret explication absente');
+ // Impôts selon revenu
+ S.job=null;S.study={k:'cfc',f:'log',y:1,n:3,left:12,emp:'Culligan'};S.m=60;normalizeState();
+ if(taxProvisionFor(1250,1250)!==0||!/impôts nuls/.test(taxExplainText(1250)))throw new Error('impôts apprenti non nuls');
+ S.study=null;S.job={f:'log',lvl:2,emp:'Culligan',sal:1800,since:S.m,stage:1,tmp:3};if(taxProvisionFor(1800,1800)!==0)throw new Error('impôts stage/réinsertion non nuls');
+ S.job={f:'log',lvl:2,emp:'Culligan',sal:4500,since:S.m,sal13:true};const tax4500=taxProvisionFor(4500,4200);if(!(tax4500>150&&tax4500<800))throw new Error('provision impôts salarié 4500 incorrecte '+tax4500);
+ S.job.sal=9000;if(taxProvisionFor(9000,8500)<=tax4500)throw new Error('progression impôts absente');
+ if(!taxPanel().includes('Acomptes seulement'))throw new Error('explication impôts absente');
+ syncSavings();S.svPockets.impots.bal=600;S.job.sal=1200;S.job.stage=1;const taxAdj=freeAct('taxadjust');if(!taxAdj.ok||S.svPockets.impots.bal!==0)throw new Error('ajustement/remboursement impôts absent '+JSON.stringify(taxAdj));
+ if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal modifié libre arbitre');
+`, ctx);
+
+
+console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA Suisse complet, extension Vie suisse travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs, business demandés, rivalité/PNJ/compétences, associés bras droits, rachats/groupe/filiale/fusion, expansion internationale, contacts/mariage agent de joueurs, employé toute sa vie et demandes des employés côté patron, organisation/secteurs/dépôts/apprentis/managers/recrutement/capacité, manager salarié multi-sites, homme/femme, TWINT/Revolut/PayPal, TVA/fournisseurs/retours/La Poste, commandes en ligne, prêts/leasing/fiches/notes de frais/budgets annuels/Outlook CC signatures PDF/bulletins livraison/apprentis qualifiés/argent sale scam prête-nom black/défiscalisation/actifs valeur/essence voiture/postes bureaux grande entreprise CEO CFO COO RH IT logistique, relations internes promotion, apprentis absences avertissements plan rupture, intérim agences missions mieux payées conversion CDI, cahiers des charges PDF avenant surcharge, CV vivant annonces entretien exigences salariales, recrutement deux camps CV candidats budget, entreprise en difficulté faillite salaires retardés ORP, responsabilités poste paie stock RH finance logistique manager, postes supplémentaires qualité sécurité juridique acheteur stratégique production maintenance stock transport SAV data projets communication RSE audit adjoint incarnables recrutables, marché emploi vivant entreprises offres contre-offre débauchage, signature contrat cahier des charges avenant refus négociation, polish PC hiérarchie cartes accessibilité responsive objectifs court moyen long, finition tutoriel/difficultés/scénarios/journal/téléphone/carte/accessibilité, sauvegardes multiples nommées dupliquer supprimer confirmation, code personnel export import, sons discrets mute mail salaire promotion alerte réussite, événements rares plafonnés héritage rencontre scandale opportunité contrôle, tutoriel vivant sans bloquer, équilibrage fun encore un mois, polish PC responsive, longue durée 16-65 sans undefined NaN, libre arbitre arrêt études CFC pause reprise changement CFC adulte passerelle, réinsertion bilan stage ORP revenu insertion validation retour, formation continue annexe adaptée métier cariste SAP renouvellement financement employeur temps partiel, lettre motivation Word PDF Outlook boîte mail, CV mensonger gradué avouer corriger, postuler sans qualification chances faibles candidature spontanée causes impossibilité');
