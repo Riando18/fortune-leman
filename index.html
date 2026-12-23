@@ -3156,7 +3156,7 @@ function asAct(){if(S.asst){const f=S.asst.f;S.asst=null;toast('Vous vous sépar
 function asTick(log,r){const a=S.asst;if(!a)return;r.subs+=Math.round(5500*S.infl);Jj(.5);let n=0;S.bills=S.bills.filter(b=>{if(S.cash>=b.amt){S.cash-=b.amt;n++;return false}return true});S.cos.forEach(co=>co.rep=Math.min(1.6,co.rep+.003));if(cal()%3===0&&S.mail.addr)mail(a.n,'Point du trimestre',hello()+'Ce trimestre, j\'ai réglé vos factures à temps'+(n?' (dont '+n+' ce mois-ci)':'')+', trié votre courrier et tenu votre agenda. '+(S.cos.length?'Les clients apprécient d\'avoir quelqu\'un au bout du fil.':'')+'\n\n'+a.n)}
 const asLbl=()=>S.asst?(S.asst.f?'Votre assistante, ':'Votre assistant, ')+S.asst.n:'';
 // ===== Recherche =====
-const IDX=[['Suisse RP : Rolex Cremo Polyval','rolex cremo polyval emploi horlogerie lait fromage insertion','tab:suisse'],['Fast-food et franchise','mcdonalds burger king kfc subway dominos franchise fast food','tab:suisse'],['Uber Eats livraison','uber eats coursier velo scooter dark kitchen','tab:suisse'],['Impôts poursuites amendes','impots declaration acomptes poursuite opposition saisie amende train parking vitesse','tab:suisse'],['Téléphone carte PNJ missions','telephone messages carte suisse quartiers pnj missions actualites saison','tab:suisse'],['Montres crypto terrains actifs','rolex omega patek audemars montre crypto bitcoin shitcoin terrain constructible','tab:suisse'],['Permis Philippe sur la route','permis conduire moniteur auto ecole philippe sur la route real madrid 16 ans 17 ans','tab:suisse'],['Carrières sportives sponsoring','football lausanne sport servette young boys hockey tennis mma ski sponsor maillot naming stade','tab:suisse'],
+const IDX=[['Rivalité PNJ compétences contacts','rival rivalite pnj memoire competences contacts reseau rencontre introduction portes ouvertes','psub:moi'],['Associés bras droits salaire parts','associe bras droit salaire parts benefices deleguer marques prospecter dossiers','psub:moi'],['Rachat entreprise groupe filiale international','racheter entreprise societe groupe maison mere filiale fusion audit valorisation france allemagne angleterre etats unis dubai chine expansion internationale','biz:marche'],['Suisse RP : Rolex Cremo Polyval','rolex cremo polyval emploi horlogerie lait fromage insertion','tab:suisse'],['Fast-food et franchise','mcdonalds burger king kfc subway dominos franchise fast food','tab:suisse'],['Uber Eats livraison','uber eats coursier velo scooter dark kitchen','tab:suisse'],['Impôts poursuites amendes','impots declaration acomptes poursuite opposition saisie amende train parking vitesse','tab:suisse'],['Téléphone carte PNJ missions','telephone messages carte suisse quartiers pnj missions actualites saison','tab:suisse'],['Montres crypto terrains actifs','rolex omega patek audemars montre crypto bitcoin shitcoin terrain constructible','tab:suisse'],['Permis Philippe sur la route','permis conduire moniteur auto ecole philippe sur la route real madrid 16 ans 17 ans','tab:suisse'],['Carrières sportives sponsoring','football lausanne sport servette young boys hockey tennis mma ski sponsor maillot naming stade','tab:suisse'],
  ['Emploi : chercher un emploi','emploi travail job postuler offre candidature salaire','vsub:emploi'],['Emploi : médias (journaliste, réalisateur)','media medias journaliste journalisme sportif sport rts rfi realisateur cameraman cadreur monteur presentateur television radio presse redaction','vsub:emploi'],['Emploi : CV et LinkedIn','cv curriculum linkedin competences','vsub:emploi'],['Formation : apprentissage et études','apprentissage cfc afp formation gymnase universite hes ecole tpa fournitures cours','vsub:form'],['Métiers : guides des parcours','police juge avocat juriste comptable fiduciaire metier carriere','tab:guide'],
  ['Logement : louer, déménager','appartement location louer demenager colocation studio logement loyer','vsub:sit'],['Immobilier : acheter un bien','acheter immobilier studio appartement maison immeuble chalet logement hypotheque proprietaire','tab:immo'],['Immobilier : louer sur Airbnb','airbnb hote annonce location courte nuit','tab:immo'],['Immobilier : agence et locataires','agent agence immobiliere locataire regie bail','tab:immo'],['Loisirs : week-ends et voyages','airbnb voyage vacances week-end sejour','tab:loisirs'],
  ['Véhicule : voiture, leasing, assurance','voiture auto leasing occasion assurance garage','psub:mob'],['Véhicule : moto et scooter','moto scooter deux-roues','psub:mob'],['Véhicule : location','location louer voiture scooter camionnette caution','psub:mob'],['Véhicule : permis de conduire','permis conduire lecons examen','psub:mob'],
@@ -3167,7 +3167,7 @@ const IDX=[['Suisse RP : Rolex Cremo Polyval','rolex cremo polyval emploi horlog
  ['Démarches : naturalisation et permis','naturalisation nationalite suisse permis','vsub:sit'],['Aide : chômage, ORP, aide sociale','chomage orp aide sociale service social','vsub:help'],['Sport : carrière sportive','sport football hockey club boxe','vsub:sport'],['Revenus : activité indépendante','independant moniteur agence','vsub:ind'],['Revenus : petits jobs et business','petit job business en ligne dropshipping garage revenus','vsub:rev'],
  ['Jeu : messagerie','mail email messagerie','tab:mail'],['Jeu : réglages et sauvegarde','reglages sauvegarde theme son','tab:aide'],['Tutoriel débutant : comment jouer','tutoriel debutant comment jouer aide perdu premiere partie apprendre','tut:0'],['Petits business : lancer avec son épargne','petit business petits business mise epargne compte courant aide ia nettoyage jardinage photo coaching','vsub:rev'],['Comptes épargne par objectifs','compte epargne comptes epargne poches reserve impots voiture appartement business virement automatique interets','tab:banque'],['Suisse RP : téléphone, permis, sport et sponsoring','suisse rp telephone permis philippe sport sponsoring missions carte pnj','tab:suisse'],['Agences : créer ou intégrer une agence','agence agences monter creer integrer placement recrutement immobilier gerance marketing ia voyage assurance conseil evenementiel agent sportif mannequinat franchise partenaire mandat adecco manpower randstad interiman migros coop denner poste','bizview:agences'],['Manager : agence de talents, artistes, sportifs, influenceurs, streamers','manager agent agence talents artiste sportif influenceur createur instagram tiktok youtube twitch kick sponsor marque collaboration deplacement commission contrat','bizview:manager'],['Vie réelle : santé, relations, logement, admin, carrière, argent','vie reelle sante energie stress sommeil famille amis couple enfants logement voisins colocation admin impots assurance carriere chef burn-out budget abonnements reseaux followers objectifs','psub:moi'],['Jeux d’argent : paris sportifs, casino, loterie','paris sportifs football hockey tennis mma boxe cotes combine casino euro millions loterie addiction limite mise','tab:loisirs'],['Jeu : guide','guide aide tutoriel solutions perdu','tab:guide'],['Jeu : ma vie et succès','score bilan succes histoire','tab:bilan']];
 const FCH=['Tutoriel','Agences','Emploi','Formation','Métiers','Logement','Immobilier','Véhicule','Magasin','Téléphone','Loisirs','Argent','Investir','Entreprise','Revenus','Famille','Justice','Démarches','Aide','Sport'];
-const IDXH={
+const IDXH={'Rivalité PNJ compétences contacts':['Vie privée','Rival vivant, PNJ qui se souviennent, compétences et contacts qui ouvrent des portes.','psub:moi'],'Associés bras droits salaire parts':['Vie privée / Manager','Plusieurs bras droits par spécialité : idées, dossiers, marques, relances, salaire ou parts.','psub:moi'],'Rachat entreprise groupe filiale international':['Business → Marché / rachat','Audit, négociation, financement, maison mère, filiale/fusion, groupe et expansion internationale.','biz:marche'],
  'Emploi : chercher un emploi':['Rechercher un poste',()=>S.job?'Vous êtes '+jobTitle(S.job).toLowerCase()+' chez '+S.job.emp+'.':S.offers.filter(o=>chance(o)>0).length+' offres à votre portée ce mois · '+S.apN+' candidature'+(S.apN>1?'s':'')+' sur '+maxAp(),()=>!S.acct?'Ouvrez d\'abord un compte en banque.':!S.mail.addr?'Créez d\'abord votre adresse e-mail.':''],
  'Emploi : médias (journaliste, réalisateur)':['Médias',()=>{const n=medAds().list.length;return n?n+' poste'+(n>1?'s':'')+' ouvert'+(n>1?'s':'')+' ce mois':'Aucun poste ouvert ce mois'},()=>age()<16?'Dès 16 ans.':''],
  'Emploi : CV et LinkedIn':['Votre CV',()=>S.cv?S.cv.sk.length+' compétence'+(S.cv.sk.length>1?'s':'')+' sur votre CV':'Pas encore de CV : −4 points à chaque candidature',null],
@@ -3980,7 +3980,7 @@ function coerceStateNums(){if(!S||typeof S!=='object')return;const def={m:0,cash
  if(typeof CLUBS!=='undefined'){['club','clubV','clubS'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});CLUBS.forEach(c=>{S.club[c.id]=finiteNum(S.club[c.id],0);S.clubV[c.id]=finiteNum(S.clubV[c.id],c.v);S.clubS[c.id]=finiteNum(S.clubS[c.id],c.s)})}
  if(!Array.isArray(S.built))S.built=[];S.built.forEach(b=>{if(b&&typeof b==='object'){b.v=finiteNum(b.v,0);b.mort=finiteNum(b.mort,0);b.y=finiteNum(b.y,0)}});
 }
-function normalizeState(){if(!Number.isFinite(S.tut))S.tut=-1;S.tut=Math.trunc(S.tut);if(!Number.isFinite(S.tutStep))S.tutStep=S.tut>=0?S.tut:0;S.tutStep=Math.max(0,Math.min(TUT.length-1,Math.trunc(S.tutStep)));S.tutPaused=S.tutPaused?1:0;if(S.tutDone!==0&&S.tutDone!==1)S.tutDone=(S.canton&&S.dream&&S.tut<0&&!S.tutPaused)?1:null;if(S.tut>=TUT.length){S.tut=-1;S.tutDone=1;S.tutPaused=0}coerceStateNums();syncSavings();if(!S.hus||typeof S.hus!=='object')S.hus={};Object.values(S.hus).forEach(h=>{if(h&&typeof h==='object'){h.m=Math.max(0,finiteNum(h.m,0));h.last=finiteNum(h.last,0);h.fol=finiteNum(h.fol,50);h.lvl=Math.max(1,Math.min(3,finiteNum(h.lvl,1)));h.inv=Math.max(0,finiteNum(h.inv,0));h.tot=finiteNum(h.tot,0)}});rpNormalize();mgrNormalize();vieNormalize();betNormalize();scamState();try{extNormalize()}catch(e){}if(S.canton&&!S.nat)S.nat='Suisse';if(S.canton&&S.nat&&!S.origin)S.origin=originOf();if(S.arrAge==null&&S.nat)S.arrAge=S.born?0:S.permit==='G'?null:14;if(isFront()&&!S.front)S.front=frontCountry();if(!S.frontLam)S.frontLam='home';if(S.langLvl==null&&S.nat){const o=originOf();S.langLvl=o==='migre_adulte'?35:o==='migre_enfant'?70:o==='frontalier'?65:o==='retour'?75:95}return S}
+function normalizeState(){if(!Number.isFinite(S.tut))S.tut=-1;S.tut=Math.trunc(S.tut);if(!Number.isFinite(S.tutStep))S.tutStep=S.tut>=0?S.tut:0;S.tutStep=Math.max(0,Math.min(TUT.length-1,Math.trunc(S.tutStep)));S.tutPaused=S.tutPaused?1:0;if(S.tutDone!==0&&S.tutDone!==1)S.tutDone=(S.canton&&S.dream&&S.tut<0&&!S.tutPaused)?1:null;if(S.tut>=TUT.length){S.tut=-1;S.tutDone=1;S.tutPaused=0}coerceStateNums();syncSavings();if(!S.hus||typeof S.hus!=='object')S.hus={};Object.values(S.hus).forEach(h=>{if(h&&typeof h==='object'){h.m=Math.max(0,finiteNum(h.m,0));h.last=finiteNum(h.last,0);h.fol=finiteNum(h.fol,50);h.lvl=Math.max(1,Math.min(3,finiteNum(h.lvl,1)));h.inv=Math.max(0,finiteNum(h.inv,0));h.tot=finiteNum(h.tot,0)}});rpNormalize();mgrNormalize();vieNormalize();betNormalize();try{socialNormalize();acqSeedListings();intlNormalize();contactsNormalize()}catch(e){}scamState();try{extNormalize()}catch(e){}if(S.canton&&!S.nat)S.nat='Suisse';if(S.canton&&S.nat&&!S.origin)S.origin=originOf();if(S.arrAge==null&&S.nat)S.arrAge=S.born?0:S.permit==='G'?null:14;if(isFront()&&!S.front)S.front=frontCountry();if(!S.frontLam)S.frontLam='home';if(S.langLvl==null&&S.nat){const o=originOf();S.langLvl=o==='migre_adulte'?35:o==='migre_enfant'?70:o==='frontalier'?65:o==='retour'?75:95}return S}
 function pathOf(){if(S.path&&by(PATHS,S.path))return S.path;const d=S.dip||{},st=S.study;if(st&&['gym','ba','ma','med','hep','hes','mj','ecal'].includes(st.k))return'etudes';if(st&&['ecg','matuspec'].includes(st.k))return'ecg';if(st&&['cfc','afp','matupro','pol','loco','av'].includes(st.k))return'pro';if(d.ecg||d.matuspec)return'ecg';if(d.matu==='gym'||d.ba||d.ma||d.med||d.hep||d.hes)return'etudes';if(d.afp||d.cfc||d.brevet||d.es||d.df)return'pro';if(S.crime||scamState().n)return'crime';if((S.cos&&S.cos.length)||Object.keys(S.hus||{}).length||S.indep||S.ind)return'business';if(S.job||S.side||S.black)return'libre';return null}
 function setPath(id){if(!by(PATHS,id))return false;S.path=id;S.pathM=S.m;return true}
 function scamAct(id,roll){const x=by(SCAMS,id),sc=scamState();if(!x||S.ret||S.jail||sc.last===S.m)return{ok:false,text:'Une seule tentative de ce type par mois, et jamais depuis une cellule.'};setPath('crime');sc.last=S.m;sc.n++;sc.victims+=1+Math.floor((x.sev||1));sc.heat=Math.min(100,sc.heat+18+8*x.sev);Hh(-4-2*x.sev);Jj(-2);const r=roll==null?Math.random():roll,risk=Math.min(.85,x.k+sc.heat/500+(S.sursis>0?.08:0)),gain=roll==null?Math.round((x.g[0]+Math.random()*(x.g[1]-x.g[0]))/10)*10:Math.round((x.g[0]+x.g[1])/2/10)*10;
@@ -4191,10 +4191,10 @@ function rpCompanyCosts(co,ca,s){const contracts=rpNormalize().contracts.filter(
 function rpCompanyValue(co){const base=Math.max(0,co.avg*30)+(co.mach||0)*(by(SEC,co.s)||SEC[0]).mc*.5+(by(SEC,co.s)||SEC[0]).start*.3;const sites=co.sites.reduce((t,x)=>t+(x.value||0)-(x.mort||0),0),contracts=rpNormalize().contracts.filter(c=>c.coId===co.id&&c.kind==='client'&&c.state==='actif').reduce((t,c)=>t+c.amount*6,0);return Math.max(0,base+(co.treasury||0)-(co.debt||0)+sites+contracts)}
 function rpMarketSalary(){if(!S.job)return[0,0];const base=salary(S.job.f,S.job.lvl,1);return[Math.round(base*.92/50)*50,Math.round(base*1.14/50)*50]}
 function rpCareerEval(){const r=rpNormalize(),ten=S.job?S.m-S.job.since:0;r.career.eval=Math.round(clamp(35+(S.pro-50)*.55+Math.min(22,ten*.7)+(S.ot||0)*5-(S.abs2?12:0),5,98));r.career.lastEval=S.m;return r.career.eval}
-function rpCareerAsk(amount,arg,roll){if(!S.job)return{ok:false,text:'Aucun emploi salarié.'};const r=rpNormalize();if(S.m-S.lastRaise<6)return{ok:false,text:'Trop tôt : laissez au moins six mois entre deux demandes.'};const ask=Math.max(S.job.sal+50,Math.round((amount||S.job.sal*1.06)/50)*50),ev=rpCareerEval(),[lo,hi]=rpMarketSalary(),argK={resultats:.14,marche:.1,responsabilites:.12,anciennete:.05,formation:.08,charge:.11}[arg]||.06;let p=clamp(.18+(ev-55)/130+argK+(ask<=hi?.12:ask>hi*1.12?-.22:-.05)+(S.record?-.12:0),.03,.92);S.lastRaise=S.m;const x=roll==null?Math.random():roll;
- if(x<p*.55){const old=S.job.sal;S.job.sal=ask;r.career.offer=null;rpRep('pro',3);return{ok:true,kind:'accepted',amount:ask,text:'Augmentation acceptée : '+money(old)+' → '+money(ask)+' brut par mois.'}}
+function rpCareerAsk(amount,arg,roll){if(!S.job)return{ok:false,text:'Aucun emploi salarié.'};const r=rpNormalize();if(S.m-S.lastRaise<6)return{ok:false,text:'Trop tôt : laissez au moins six mois entre deux demandes.'};const ask=Math.max(S.job.sal+50,Math.round((amount||S.job.sal*1.06)/50)*50),ev=rpCareerEval(),[lo,hi]=rpMarketSalary(),argK={resultats:.14,marche:.1,responsabilites:.12,anciennete:.05,formation:.08,charge:.11}[arg]||.06;let p=clamp(.18+skillBonus('negociation',.03)+skillBonus('reseau',.018)+(npcTrust('chef_'+(S.job.emp||'boss'),55)-55)/320+(ev-55)/130+argK+(ask<=hi?.12:ask>hi*1.12?-.22:-.05)+(S.record?-.12:0),.03,.92);S.lastRaise=S.m;const x=roll==null?Math.random():roll;
+ if(x<p*.55){const old=S.job.sal;S.job.sal=ask;r.career.offer=null;rpRep('pro',3);npcRemember('chef_'+S.job.emp,'Chef · '+S.job.emp,'Chef','salaire','Demande argumentée acceptée.',8);skillGain('negociation',20,'augmentation');return{ok:true,kind:'accepted',amount:ask,text:'Augmentation acceptée : '+money(old)+' → '+money(ask)+' brut par mois.'}}
  if(x<p){const counter=Math.round((S.job.sal+(ask-S.job.sal)*.55)/50)*50;r.career.offer={kind:'raise',amount:counter,ask,until:S.m+2,alt:rnd(['prime','formation','titre','vacances'])};return{ok:true,kind:'counter',amount:counter,text:'Contre-proposition : '+money(counter)+' brut, plus un geste à négocier.'}}
- r.career.promise={m:S.m+6,amount:Math.round(S.job.sal*1.03/50)*50};Pp(-1);return{ok:true,kind:'refused',text:'Refus poli, avec promesse de réexamen dans six mois si les résultats suivent.'}}
+ r.career.promise={m:S.m+6,amount:Math.round(S.job.sal*1.03/50)*50};Pp(-1);npcRemember('chef_'+S.job.emp,'Chef · '+S.job.emp,'Chef','promesse','Promesse de réexamen dans six mois.',3);skillGain('negociation',10,'demande refusée, expérience');return{ok:true,kind:'refused',text:'Refus poli, avec promesse de réexamen dans six mois si les résultats suivent.'}}
 function rpCareerAccept(){const r=rpNormalize(),o=r.career.offer;if(!S.job||!o)return{ok:false,text:'Aucune offre en cours.'};if(o.kind==='raise'){S.job.sal=o.amount;const alt=o.alt;if(alt==='prime')S.cash+=Math.round(o.amount*.5);if(alt==='vacances')r.holidays+=3;if(alt==='titre')S.job.tt=(S.job.tt||jobTitle(S.job))+' senior';if(alt==='formation')S.xp+=3;r.career.offer=null;rpRep('pro',2);return{ok:true,text:'Offre acceptée : '+money(o.amount)+' brut, avec '+({prime:'une prime',formation:'une formation',titre:'un titre senior',vacances:'trois jours de vacances'}[alt]||'un geste')+'.'}}
  if(o.kind==='counteroffer'){S.job.sal=o.amount;r.career.offer=null;rpRep('pro',2);return{ok:true,text:'Vous restez : contre-offre acceptée à '+money(o.amount)+' brut.'}}return{ok:false,text:'Offre inconnue.'}}
 function rpResignAsk(roll){if(!S.job)return{ok:false,text:'Aucun emploi à quitter.'};const r=rpNormalize(),x=roll==null?Math.random():roll,ev=rpCareerEval(),p=clamp(.15+(ev-50)/160+(S.m-S.job.since)/240,.05,.75);
@@ -4364,7 +4364,7 @@ function agencyMandate(mode){const co=rpCo();
  const x=rpContract(co,brand,mode==='fournisseur'?'fournisseur':'client',amount,mode==='fournisseur'?'Mandat fournisseur · '+t.n:t.mandate);
  if(x.ok&&co.agency){co.agency.mandates++;co.agency.clients=agencyClients(co)}
  return x}
-function agencyMonthly(log,r){try{mgrMonthly(log,r)}catch(e){}try{bizMonthly(log)}catch(e){}try{vieMonthly(log,r)}catch(e){}const j=S.agencyJoin;
+function agencyMonthly(log,r){try{mgrMonthly(log,r)}catch(e){}try{bizMonthly(log)}catch(e){}try{vieMonthly(log,r)}catch(e){}try{socialMonthly(log)}catch(e){}const j=S.agencyJoin;
  if(j&&S.job&&S.job.emp===j.emp){const com=Math.max(0,Math.round(S.job.sal*(j.com||0)*(.7+Math.random()*.8)));if(com){S.cash+=com;j.totalCom=(j.totalCom||0)+com;if(log)log('Commission agence '+j.emp+' : +'+money(com)+' ce mois.','Agences','Commission')}
   const months=S.m-(j.since||S.m);if(months>0&&months%12===0&&j.level<5){j.level++;S.job.sal=Math.round(S.job.sal*1.04/50)*50;if(log)log('Progression chez '+j.emp+' : niveau '+j.level+', salaire porté à '+money(S.job.sal)+' brut.','Agences','Progression')}}
  else if(j&&(!S.job||S.job.emp!==j.emp))S.agencyJoin=null;
@@ -4382,7 +4382,35 @@ function rpBizContrats(){const co=rpCo(),r=rpNormalize();if(!co)return rpCoSumma
  ${inv.length?`<h3>Factures</h3><ul class="log">${inv.slice(0,12).map(i=>`<li>${esc(i.partner)} · ${esc(i.label)} · ${money(i.amount)} · ${i.state}</li>`).join('')}</ul>`:''}</section>`}
 function rpBizLocaux(){const co=rpCo();if(!co)return rpCoSummary(null);return rpCoSummary(co)+`<section class="panel"><h3>Locaux et sites</h3><div class="ctl l" style="flex-wrap:wrap"><button class="b go" data-act="rp:site" data-id="lease">Louer un local</button><button class="b" data-act="rp:site" data-id="buy">Acheter un bâtiment</button><button class="b" data-act="rp:site" data-id="build">Construire</button><button class="b" data-act="rp:site" data-id="sellold">Vendre l’ancienne propriété</button><button class="b" data-act="rp:site" data-id="rentold">Louer l’ancien site</button></div>
  <div class="list" style="margin-top:10px">${co.sites.map(x=>`<div class="row" style="--c:var(--immo)"><div class="who" style="grid-column:1/3"><div><b>${esc(x.n)}${x.main?' · siège':''}</b><span class="sub">${x.kind==='own'?'Propriété':'Location'} · ${x.state} · capacité ${x.cap} · ${esc(x.city)}${x.left?' · chantier encore '+x.left+' mois':''}</span></div></div><div class="px"><span class="num">${x.value?money(x.value):money(x.rent)+'/mois'}</span><span class="sub">${x.mort?'hypothèque '+money(x.mort):x.rentIncome?'loyer reçu '+money(x.rentIncome):'sans hypothèque'}</span></div><div class="ctl">${!x.main&&x.state==='actif'?`<button class="b go" data-act="rp:move" data-id="${x.id}">Déménager ici</button>`:''}</div></div>`).join('')}</div><p class="sub">Déménager coûte, interrompt l’activité et peut faire perdre des clients ou du moral. Construire expose aux permis, retards et dépassements simplifiés.</p></section>`}
-function rpBizMarche(){const r=rpNormalize(),co=rpCo();const list=r.pmes.filter(p=>['active','vente'].includes(p.state)).sort((a,b)=>rpPmePrice(a)-rpPmePrice(b));return`<section class="panel"><h3>Marché des PME IA vivantes</h3><p class="sub">Elles naissent, croissent, déclinent, font faillite ou se vendent. Due diligence avant rachat : dettes cachées, contrats, employés et locaux repris.</p><div class="list">${list.map(p=>`<div class="row" style="--c:var(--biz)"><div class="who" style="grid-column:1/3"><div><b>${esc(p.n)}</b><span class="sub">${by(SEC,p.s).n} · ${esc(p.city)} · ${p.emp} employés · CA ${money(p.ca)}/mois · bénéfice ${money(p.profit)} · réputation ${p.rep}/100 · ${p.state}</span></div></div><div class="px"><span class="num">${money(rpPmePrice(p))}</span><span class="sub">prix demandé</span></div><div class="ctl"><button class="b" data-act="rp:dd" data-id="${p.id}">Due diligence</button><button class="b go" data-act="rp:buy" data-id="${p.id}">Racheter comptant</button><button class="b" data-act="rp:buyfin" data-id="${p.id}">Racheter financé</button>${co?`<button class="b" data-act="rp:merge" data-id="${p.id}">Fusionner</button>`:''}</div></div>`).join('')||'<p class="muted">Aucune PME disponible ce mois.</p>'}</div></section>`}
+function rpBizMarche(){acqSeedListings();const r=rpNormalize(),s=socialNormalize(),a=s.acq;
+ const list=r.pmes.filter(p=>['active','vente'].includes(p.state)).sort((x,y)=>rpPmePrice(x)-rpPmePrice(y));
+ const buyerName=a.buyer==='perso'?'vous en personne':((S.cos.find(c=>c.id===a.buyer)||{}).n||'maison mère');
+ return`<section class="panel"><h3>Marché / rachat d’entreprises</h3>
+ <p class="sub">Restaurants, garages, studios, e-commerce, SaaS, clubs, agences et cible rivale. Audit avant rachat : valorisation, CA, bénéfice, dettes, employés, clients, contrats, local, risques cachés. Une de vos entreprises peut racheter une autre et devenir maison mère.</p>
+ <div class="ctl l" style="flex-wrap:wrap"><span class="sub">Acheteur :</span>
+ <button class="b${a.buyer==='perso'?' go':''}" data-act="rp:acqbuyer" data-id="perso">Moi en personne</button>
+ ${S.cos.map(c=>`<button class="b${a.buyer===c.id?' go':''}" data-act="rp:acqbuyer" data-id="${c.id}">${esc(c.n)} (maison mère)</button>`).join('')}</div>
+ <div class="ctl l" style="flex-wrap:wrap;margin-top:6px"><span class="sub">Financement :</span>
+ ${[['cash','Comptant'],['pret','Prêt 65 %'],['investisseurs','Investisseurs']].map(x=>`<button class="b${a.finance===x[0]?' go':''}" data-act="rp:acqfinance" data-id="${x[0]}">${x[1]}</button>`).join('')}
+ <span class="sub">Structure :</span>${[['filiale','Filiale séparée'],['fusion','Fusion complète']].map(x=>`<button class="b${a.structure===x[0]?' go':''}" data-act="rp:acqstructure" data-id="${x[0]}">${x[1]}</button>`).join('')}
+ <button class="b${a.rename?' go':''}" data-act="rp:acqrename">${a.rename?'Changer le nom':'Garder la marque'}</button>
+ ${a.rename?`<input class="txt" id="acq-newname" placeholder="Nouveau nom" style="max-width:220px">`:''}</div>
+ <p class="sub">Réglage actuel : acheteur <b>${esc(buyerName)}</b>, financement ${a.finance}, ${a.buyer==='perso'?'société personnelle':a.structure}, marque ${a.rename?'à changer':'gardée'}.</p>
+ <div class="list">${list.map(p=>{const v=acqValuation(p),price=rpPmePrice(p),offer=p.counter&&p.counter.until>=S.m?p.counter.amount:price;
+ return`<div class="row" style="--c:var(--biz)"><div class="who" style="grid-column:1/3"><div><b>${esc(p.n)}${p.rivalTarget?' · cible rivale':''}${p.country?' · '+esc((INTL_COUNTRIES[p.country]||{}).n||p.country):''}</b>
+ <span class="sub">${by(SEC,p.s).n} · ${esc(p.city)} · ${p.emp} employés · ${p.clients} clients · ${p.contracts} contrats · réputation ${p.rep}/100 · risque ${p.risk}/100</span>
+ <span class="sub">CA ${money(v.annualCa)}/an · bénéfice ${money(v.annualProfit)}/an · dette visible ${money(p.debt)}${p.known?' · dette cachée '+money(p.hiddenDebt):' · dette cachée inconnue'} · loyer ${money(p.rent)}/mois · actifs ${money(p.assets)}</span>
+ <span class="sub">Vendeur : ${esc(p.owner)} · motif : ${esc(p.motive)}${p.rivalBid?' · surenchère rivale ~'+money(p.rivalBid):''}${p.counter&&p.counter.until>=S.m?' · accord/contre-offre '+money(p.counter.amount):''}</span>
+ <span class="sub">${esc(npcWhy('vendeur_'+p.id)||'Pas encore audité : les risques cachés peuvent coûter cher.')}</span></div></div>
+ <div class="px"><span class="num">${money(price)}</span><span class="sub">prix demandé · valorisation ${money(v.value)}</span></div>
+ <div class="ctl" style="flex-wrap:wrap">
+ <button class="b" data-act="rp:acqaudit" data-id="${p.id}:1">Audit simple · ${money(acqAuditCost(p,1))}</button>
+ <button class="b" data-act="rp:acqaudit" data-id="${p.id}:2">Audit profond · ${money(acqAuditCost(p,2))}</button>
+ <label class="sub">Offre % <input class="txt" id="acq-offer-${p.id}" type="number" min="60" max="115" step="1" value="90" style="max-width:80px"></label>
+ <button class="b" data-act="rp:acqnegotiate" data-id="${p.id}">Négocier</button>
+ <button class="b go" data-act="rp:acqbuy" data-id="${p.id}">${armed==='rp:acqbuy:'+p.id?'Confirmer rachat · '+money(offer):'Racheter · '+money(offer)}</button>
+ </div></div>`}).join('')||'<p class="muted">Aucune société disponible ce mois.</p>'}</div>
+ ${acqGroupTree()}${vIntlPanel()}${vPartnerPanel(true)}${vContactsPanel()}</section>`}
 function rpBizAnnuaire(){const r=rpNormalize(),q=norm(r.q||'');const list=RP_BRANDS.filter(b=>!q||norm(b.n+' '+b.sec+' '+b.roles.join(' ')+' '+b.svc.map(s=>s[0]).join(' ')).includes(q)).sort((a,b)=>r.sort==='secteur'?a.sec.localeCompare(b.sec):a.n.localeCompare(b.n));const co=rpCo();return`<section class="panel"><h3>Annuaire des marques suisses du jeu</h3><p class="sub">Vrais noms, badges textuels originaux aux couleurs évocatrices, slogans parodiques originaux, services inspirés du réel et prix fictifs. Aucun logo officiel copié.</p><div class="ctl l" style="flex-wrap:wrap"><input class="txt" id="rp-q" value="${esc(r.q||'')}" placeholder="Rechercher Culligan, banque, assurance, fontaine…" style="flex:1;min-width:220px"><button class="b go" data-act="rp:search">Rechercher</button><button class="b" data-act="rp:sort" data-id="nom">Trier par nom</button><button class="b" data-act="rp:sort" data-id="secteur">Trier par secteur</button></div></section>
  <div class="list">${list.map(b=>{const st=r.brandState[b.id]||{rep:70};return`<div class="row" style="--c:${b.col}"><div class="who" style="grid-column:1/3">${rpBadge(b)}<div><b>${esc(b.sec)}</b><span class="sub">« ${esc(b.slogan)} » · rôles : ${b.roles.join(', ')} · réputation ${st.rep}/100</span><span class="sub">${b.svc.map(s=>esc(s[0])).join(' · ')}</span></div></div><div class="ctl" style="flex-wrap:wrap">${b.svc.slice(0,8).map((s,i)=>`<button class="b" data-act="rp:svc" data-id="${b.id}:${i}">${esc(s[0])}${s[2]?' · '+money(s[2]):''}${s[3]?' + '+money(s[3])+'/m':''}</button>`).join('')}${co?`<button class="b go" data-act="rp:contract" data-id="${b.id}:client">Signer comme client</button><button class="b" data-act="rp:contract" data-id="${b.id}:fournisseur">Signer comme fournisseur</button>`:''}${b.fr?`<button class="b" data-act="rp:franchise" data-id="${b.id}">Ouvrir franchise / agence</button>`:''}${b.bank?`<button class="b" data-act="rp:bank" data-id="${b.id}">Banque principale</button>`:''}${b.lam?`<button class="b" data-act="rp:lam" data-id="${b.id}">Caisse maladie</button>`:''}${by(OPS,b.id)?`<button class="b" data-act="rp:tel" data-id="${b.id}">Opérateur mobile</button>`:''}</div></div>`}).join('')||'<p class="muted">Aucune marque trouvée.</p>'}</div>`}
 
@@ -4473,13 +4501,13 @@ function mgrAcceptP(t,terms){const g=mgrNormalize(),fair=mgrFairCom(t);let p=.62
  p+=terms.dur>=60?-.14:terms.dur===36?-.05:terms.dur===12?.06:0;
  p+=terms.exit==='dure'?-.15:terms.exit==='souple'?.07:0;
  p+=clamp(terms.advance/Math.max(4000,t.base*6),0,.22);
- if(t.falsePromise)p+=.18;
+ if(t.falsePromise)p+=.18;p+=skillBonus('negociation',.028)+skillBonus('reseau',.018)+(npcTrust('talent_'+t.id,55)-55)/300;
  return clamp(p,.04,.96)}
 function mgrSign(t,terms){const g=mgrNormalize(),co=mgrCo();t.status='signe';t.contract={...terms,left:terms.dur,since:S.m};t.advanceBal=terms.advance;t.counter=null;
  g.prospects=g.prospects.filter(x=>x.id!==t.id);if(!g.talents.includes(t))g.talents.unshift(t);
  if(co){co.agency.clients=mgrSigned().length;co.agency.mandates=mgrSigned().length}
  mgrRep(2);t.trust=mgrClamp100(t.trust+(terms.com<=mgrFairCom(t)?5:-2));t.morale=mgrClamp100(t.morale+6);
- mgrLog('Contrat signé avec '+t.n+' : '+terms.dur+' mois, commission '+Math.round(terms.com*100)+' %, exclusivité '+terms.excl+'.');
+ npcRemember('talent_'+t.id,t.n,'Talent managé','contrat','Contrat signé : '+terms.dur+' mois, commission '+Math.round(terms.com*100)+' %.',terms.com<=mgrFairCom(t)?9:2);skillGain('negociation',16,'contrat talent');skillGain('reseau',8,'talent signé');mgrLog('Contrat signé avec '+t.n+' : '+terms.dur+' mois, commission '+Math.round(terms.com*100)+' %, exclusivité '+terms.excl+'.');
  mgrMakeTrip(t,1+Math.floor(Math.random()*2));mgrMakeOffer(t);
  return{ok:true,text:'Contrat signé avec '+t.n+' : '+terms.dur+' mois, vous touchez '+Math.round(terms.com*100)+' % de ses revenus gérés, exclusivité '+terms.excl+', services '+terms.services+(terms.advance?', avance '+money(terms.advance)+' à récupérer sur vos commissions':'')+'.'}}
 function mgrNegotiate(id,raw,roll){const g=mgrNormalize(),co=mgrCo(),t=mgrTalent(id);if(!co)return{ok:false,text:'Créez d’abord votre agence.'};if(!t)return{ok:false,text:'Talent introuvable.'};
@@ -4501,12 +4529,12 @@ function mgrAcceptCounter(id){const co=mgrCo(),t=mgrTalent(id);if(!co||!t||!t.co
  if(t.counter.advance>co.treasury)return{ok:false,text:'Trésorerie insuffisante pour l’avance de la contre-proposition : '+money(t.counter.advance)+'.'};
  co.treasury-=t.counter.advance;return mgrSign(t,mgrTerms(t.counter,t))}
 function mgrRefuseProspect(id){const g=mgrNormalize(),t=mgrTalent(id);if(!t||t.status==='signe')return{ok:false,text:'Prospect introuvable.'};
- g.prospects=g.prospects.filter(x=>x.id!==id);return{ok:true,text:'Vous laissez tomber '+t.n+'. Aucun frais, aucun contrat.'}}
+ g.prospects=g.prospects.filter(x=>x.id!==id);npcRemember('talent_'+t.id,t.n,'Talent prospect','refus_propre','Refus propre, sans fausse promesse.',5);skillGain('reseau',6,'refus propre');return{ok:true,text:'Vous laissez tomber '+t.n+'. Aucun frais, aucun contrat. Refus propre : il/elle s’en souviendra positivement.'}}
 function mgrRelease(id,roll){const g=mgrNormalize(),co=mgrCo(),t=mgrTalent(id);if(!co||!t||t.status!=='signe')return{ok:false,text:'Talent signé introuvable.'};
  const c=t.contract||{exit:'standard',left:0};let cost=c.exit==='dure'?Math.round(t.base*1.5):c.exit==='standard'?Math.round(t.base*.7):Math.round(t.base*.25);
  if(c.left<=0)cost=0;if(co.treasury<cost)return{ok:false,text:'Rupture impossible à payer : indemnité estimée '+money(cost)+'.'};
  co.treasury-=cost;t.status='parti';t.contract=null;g.collabs.forEach(o=>{if(o.talentId===id&&o.state==='actif')o.state='rompu'});g.trips.forEach(o=>{if(o.talentId===id&&o.state==='prevu')o.state='annule'});
- mgrRep(cost?-2:0);mgrLog('Séparation avec '+t.n+(cost?' : indemnité '+money(cost):' en fin de contrat')+'.');
+ npcRemember('talent_'+t.id,t.n,'Talent managé','separation',cost?'Rupture payée, séparation tendue.':'Fin de contrat propre.',cost?-8:6);mgrRep(cost?-2:0);mgrLog('Séparation avec '+t.n+(cost?' : indemnité '+money(cost):' en fin de contrat')+'.');
  return{ok:true,text:'Séparation avec '+t.n+(cost?' : indemnité de rupture '+money(cost)+' payée par l’agence.':' : contrat terminé, aucun frais.')}}
 function mgrInvest(amount){const co=mgrCo();amount=Math.round(mgrNum(amount,0));if(!co)return{ok:false,text:'Créez d’abord votre agence.'};
  if(amount<500)return{ok:false,text:'Investissement minimum : '+money(500)+'.'};
@@ -5084,7 +5112,7 @@ function vVieReelle(){const v=vieNormalize(),done=VIE_GOALS.filter(g=>v.goals[g[
  <details class="panel" style="margin-top:10px"><summary><b>Objectifs et succès (${done}/${VIE_GOALS.length})</b></summary>
  <ul class="log" style="margin-top:8px">${VIE_GOALS.map(g=>`<li>${v.goals[g[0]]?'✓':'·'} ${g[1]}${v.goals[g[0]]?' <span class="sub">'+dateLbl(v.goals[g[0]])+'</span>':''}</li>`).join('')}</ul></details>
  ${v.hist.length?`<p class="sub" style="margin-top:8px">Dernier fait marquant : ${esc(v.hist[0].t)}</p>`:''}
- </section>`}
+ ${vPartnerPanel()}${vContactsPanel()}${vSkillsPanel()}${vRivalPanel()}${vNpcMemoryPanel()}</section>`}
 function vieActDispatch(k,id){const done=x=>{if(x&&x.text)toast(x.text,!x.ok);return true};
  if(k==='vieact')return done(vieAct(id));
  if(k==='viechoice')return done(vieChoiceAct(+id));
@@ -5120,11 +5148,11 @@ function betPlace(ids,stake,roll){const g=betNormalize(),v=vieNormalize();stake=
  const conflict=legs.some(f=>f.talentId);
  g.bets.unshift({m:S.m,t:legs.map(f=>f.t).join(' + '),stake,odds:+odds.toFixed(2),win,net,combo:legs.length>1,conflict});
  g.bets=g.bets.slice(0,30);g.combo=[];
- v.addiction=mgrClamp100(v.addiction+(stake>200?5:stake>80?3:1)+(win?2:0));
+ v.addiction=mgrClamp100(v.addiction+Math.max(0,(stake>200?5:stake>80?3:1)+(win?2:0)-Math.floor(skillLevel('discipline')/3)));skillGain('discipline',stake<=80?6:2,'pari maîtrisé ou leçon');skillGain('finance',4,'cotes / risque');
  v.stress=mgrClamp100(v.stress+(win?-3:4));
  let extra='';
  if(conflict){const t=mgrSigned().find(x=>x.cat==='sport');
-  if(t){t.trust=mgrClamp100(t.trust-6);extra=' Conflit d’intérêts : parier sur votre propre talent abîme la confiance'+(mgrNormalize().secrets.some(s=>s.state==='cache')?' et peut attirer les soupçons de paris truqués':'')+'.';
+  if(t){t.trust=mgrClamp100(t.trust-6);npcRemember('talent_'+t.id,t.n,'Talent managé','pari','Vous avez parié sur votre propre talent : conflit d’intérêts.',-14);extra=' Conflit d’intérêts : parier sur votre propre talent abîme la confiance'+(mgrNormalize().secrets.some(s=>s.state==='cache')?' et peut attirer les soupçons de paris truqués':'')+'.';
    if(mgrNormalize().secrets.some(s=>s.state==='cache')&&Math.random()<.25){mgrRep(-12);bill('Amende / enquête paris et conflit d’intérêts',3500,1);extra+=' Enquête ouverte : amende de '+money(3500)+' en facture, réputation manager touchée.'}}}
  Jj(win?4:-2);
  return{ok:true,win,net,text:(legs.length>1?'Combiné ':'Pari ')+(win?'gagnant':'perdu')+' : cote '+odds.toFixed(2).replace('.',',')+', mise '+money(stake)+', '+(win?'gain net '+money(net):'perte '+money(stake))+'. Sur la durée, les cotes sont faites pour que l’opérateur gagne.'+extra}}
@@ -5183,7 +5211,7 @@ function bizNormalize(co){if(!co||typeof co!=='object')return co;
 function bizMonthly(log){S.cos.forEach(co=>{if(co.mgrAgency)return;bizNormalize(co);const b=co.biz,m=bizMeta(co);
  const marketing=b.marketing,stockUse=Math.round(Math.max(0,(co.caAvg||0)*.045)),reorder=b.stock<stockUse?Math.round(stockUse*1.25):0;
  const boost=Math.round((co.caAvg||0)*((b.level-1)*.035+(b.google-4)*.035+(b.quality-60)/900+clamp(marketing/60000,0,.09)));
- const delta=boost-marketing-reorder;
+ const delta=Math.round(boost*(1+skillBonus('marketing',.018)+skillBonus('gestion',.015))+(co.parentId?Math.max(0,co.caAvg)*.012:0))-marketing-reorder;
  b.stock=Math.max(0,b.stock-stockUse+reorder);b.clients=Math.max(0,Math.round(b.clients*(1+(b.google-4)/35+marketing/90000)));
  b.google=clamp(b.google+(b.quality>72?.05:b.quality<42?-.08:0)+(Math.random()-.52)*.08,1,5);
  co.treasury+=delta;b.last={boost,marketing,stockUse,reorder,delta};
@@ -5256,20 +5284,705 @@ function loopMonthly(log){const v=vieNormalize(),L=loopState(),g=mgrNormalize();
  const gain=10+VIE_GOALS.filter(x=>v.goals[x[0]]).length*2+mgrSigned().length*3+(g.last&&g.last.pr>0?8:0)+(v.stress<60?4:0);
  L.points+=gain;const lvl=1+Math.floor(L.points/220);
  if(lvl>L.level){L.level=lvl;Jj(5);if(log)log('Niveau de vie '+lvl+' atteint ('+L.points+' points) : objectifs, talents, business et équilibre paient. Prochain palier dans '+(220-(L.points%220))+' points.','Progression','Niveau supérieur')}
- const r=L.rival,before=r.rep;r.rep=mgrClamp100(r.rep+Math.round((Math.random()-.46)*7));if(Math.random()<.16)r.talents=Math.max(0,r.talents+(Math.random()<.6?1:-1));
- if(mgrCo()&&before<=g.rep&&r.rep>g.rep&&log)log(r.n+' vous dépasse en réputation manager ('+r.rep+' contre '+g.rep+'). Signez un talent ou une grosse marque pour reprendre la main.','Rivalité','Concurrent devant');
- else if(mgrCo()&&before>g.rep&&r.rep<=g.rep&&log)log('Vous repassez devant '+r.n+' en réputation manager ('+g.rep+' contre '+r.rep+').','Rivalité','Vous menez')}
+ L.rival=socialNormalize().rival}
 function vLoopPanel(){const L=loopState(),v=vieNormalize(),g=mgrNormalize(),objs=loopObjectives();
  const next=objs.flatMap(s=>s.items).find(i=>!i.done);
  return`<section class="panel" style="margin-bottom:12px"><span class="sub">Progression · niveau de vie ${L.level} · ${L.points} points</span>
  <h3 style="margin:2px 0 6px">Prochain objectif : ${next?esc(next.n)+' ('+next.p+' %)':'tous les objectifs affichés sont atteints'}</h3>
  ${mgrBar(L.points%220/2.2,'--gold')}
  <div class="grid3">${objs.map(sec=>`<div><b>${sec.h}</b>${sec.items.map(i=>`<span class="sub">${i.done?'✓':'·'} ${esc(i.n)} — ${i.p} %</span>${mgrBar(i.p,i.done?'--immo':'--lake')}`).join('')}</div>`).join('')}</div>
- <p class="sub">Rivalité manager : <b>${esc(L.rival.n)}</b> réputation ${L.rival.rep}/100, ${L.rival.talents} talent(s) · vous : ${g.rep}/100, ${mgrSigned().length} talent(s).
+ ${vSocialSummary()}<p class="sub">
  Récap vivant : santé ${v.health}, stress ${v.stress}, sommeil ${v.sleep}, relations famille ${v.rel.famille}, admin ${v.admin.order}${g.last?', manager dernier mois '+money(g.last.pr):''}.</p>
  <div class="ctl l" style="flex-wrap:wrap"><button class="b go" data-act="module" data-id="biz:manager">Manager / Talents</button>
  <button class="b" data-act="module" data-id="psub:moi">Vie réelle</button><button class="b" data-act="module" data-id="biz:ensemble">Business</button>
  <button class="b" data-act="module" data-id="tab:loisirs">Paris / loisirs</button></div></section>`}
+
+
+// ===== Rivalité vivante + PNJ qui se souviennent + compétences + associés bras droits =====
+// Secondaire dans les modules existants : aucun menu principal supplémentaire.
+const SKILL_DEFS={
+ negociation:{n:'Négociation',ico:'🤝',fx:'Contrats talents, marques, salaire, rachats : meilleures chances et prix.',unlock:'Niv. 3 : contre-offres plus douces · Niv. 6 : le rival hésite à surenchérir'},
+ marketing:{n:'Marketing',ico:'📣',fx:'Prospection, audience, avis clients et collaborations plus efficaces.',unlock:'Niv. 3 : buzz plus stable · Niv. 6 : marques plus grosses'},
+ finance:{n:'Finance',ico:'🧮',fx:'Audit, valorisation, financement, paris/investissements plus prudents.',unlock:'Niv. 3 : risques cachés mieux repérés · Niv. 6 : meilleurs prêts/investisseurs'},
+ reseau:{n:'Réseau',ico:'🕸️',fx:'Recommandations, talents, clients, associés et opportunités.',unlock:'Niv. 3 : PNJ aident plus souvent · Niv. 6 : offres avant les autres'},
+ gestion:{n:'Gestion',ico:'🗂️',fx:'Business, groupe, associés et intégrations mieux tenus.',unlock:'Niv. 3 : moins d’erreurs déléguées · Niv. 6 : synergies de groupe'},
+ creativite:{n:'Créativité',ico:'💡',fx:'Contenu, concepts business, campagnes et idées d’associés.',unlock:'Niv. 3 : idées plus rentables · Niv. 6 : concepts copiés par le rival'},
+ discipline:{n:'Discipline / santé',ico:'🧭',fx:'Sommeil, stress, paris et dépenses impulsives mieux maîtrisés.',unlock:'Niv. 3 : addiction ralentie · Niv. 6 : récupération plus rapide'}};
+const SKILL_XP=[0,40,100,190,320,500,750,1100,1600,2300];
+const PARTNER_SPECS={
+ manager:{n:'Manager / talents',ico:'⭐',tasks:['Contacter les marques','Préparer les OP','Suivre les talents','Organiser les déplacements','Négocier en amont']},
+ business:{n:'Business / clients',ico:'🏭',tasks:['Prospecter des clients','Suivre fournisseurs','Répondre aux avis','Préparer les devis','Surveiller la concurrence']},
+ immo:{n:'Immobilier',ico:'🏠',tasks:['Chercher des biens','Suivre locataires','Préparer les visites','Négocier les travaux','Surveiller les loyers']},
+ finance:{n:'Finance / rachats',ico:'🧮',tasks:['Auditer les sociétés','Préparer les dossiers de prêt','Suivre la trésorerie','Comparer les valorisations','Signaler les risques']},
+ quotidien:{n:'Vie quotidienne',ico:'🧺',tasks:['Rappeler les délais','Classer l’admin','Prendre les rendez-vous','Courses et maison','Préparer les déplacements']},
+ evenementiel:{n:'Événementiel',ico:'🎟️',tasks:['Contacter les lieux','Suivre les artistes','Billetterie','Sécurité et staff','Sponsors']},
+ sport:{n:'Sport',ico:'🏆',tasks:['Suivre les sportifs','Préparer les transferts','Sponsors','Calendrier compétitions','Médical et récupération']},
+ contenu:{n:'Contenu / réseaux',ico:'📱',tasks:['Idées de contenu','Calendrier de posts','Contacter les marques','Lire les statistiques','Gérer les commentaires']}};
+function socialDefault(){return{skills:{},npcs:{},rival:{n:'Agence Rivale du Lac',rep:58,talents:2,clients:4,career:58,followers:12000,aggression:45,respect:50,heat:0,wins:0,losses:0,lastEventM:-99},choice:null,hist:[],seq:0,trainM:-99,trainCount:0,partners:[],partnerCands:[],partnerSeq:0,proposals:[],acq:{buyer:'perso',finance:'pret',structure:'filiale',rename:0},lastNpcHelpM:-99}}
+function socialNormalize(){if(!S.social||typeof S.social!=='object'||Array.isArray(S.social))S.social=socialDefault();const s=S.social,d=socialDefault();
+ for(const k of Object.keys(d))if(s[k]==null)s[k]=d[k];
+ if(!s.skills||typeof s.skills!=='object')s.skills={};
+ Object.keys(SKILL_DEFS).forEach(k=>{const x=s.skills[k]&&typeof s.skills[k]==='object'?s.skills[k]:{};s.skills[k]={xp:clamp(Math.round(mgrNum(x.xp,0)),0,9999),lastM:Math.trunc(mgrNum(x.lastM,-99)),trainM:Math.trunc(mgrNum(x.trainM,-99))}});
+ if(!s.npcs||typeof s.npcs!=='object'||Array.isArray(s.npcs))s.npcs={};
+ Object.keys(s.npcs).slice(0,90).forEach(k=>{const n=s.npcs[k];if(!n||typeof n!=='object'){delete s.npcs[k];return}n.key=k;n.n=String(n.n||'Personne').slice(0,45);n.role=String(n.role||'Contact').slice(0,55);n.trust=mgrClamp100(n.trust==null?55:n.trust);n.pos=Math.max(0,Math.trunc(mgrNum(n.pos,0)));n.neg=Math.max(0,Math.trunc(mgrNum(n.neg,0)));n.lastM=Math.trunc(mgrNum(n.lastM,S.m));n.mem=Array.isArray(n.mem)?n.mem.filter(x=>x&&typeof x==='object').slice(0,8):[]});
+ if(Object.keys(s.npcs).length>90)Object.keys(s.npcs).sort((a,b)=>(s.npcs[b].lastM||0)-(s.npcs[a].lastM||0)).slice(90).forEach(k=>delete s.npcs[k]);
+ if(!s.rival||typeof s.rival!=='object')s.rival=d.rival;const r=s.rival;
+ try{const L=loopState();if(L.rival&&r.rep===58&&r.talents===2&&!r.touched){r.n=L.rival.n||r.n;r.rep=L.rival.rep;r.talents=L.rival.talents}L.rival=r}catch(e){}
+ r.n=String(r.n||'Agence Rivale du Lac').slice(0,45);['rep','career','aggression','respect','heat'].forEach(k=>r[k]=mgrClamp100(r[k]==null?d.rival[k]:r[k]));
+ ['talents','clients','wins','losses'].forEach(k=>r[k]=Math.max(0,Math.trunc(mgrNum(r[k],d.rival[k]))));r.followers=Math.max(0,Math.round(mgrNum(r.followers,12000)));r.lastEventM=Math.trunc(mgrNum(r.lastEventM,-99));
+ if(s.choice&&typeof s.choice==='object'){if(S.m>(s.choice.expiresM==null?S.m+2:s.choice.expiresM)+2)s.choice=null}else s.choice=null;
+ s.hist=Array.isArray(s.hist)?s.hist.filter(x=>x&&typeof x==='object').slice(0,30):[];
+ s.partners=Array.isArray(s.partners)?s.partners.filter(x=>x&&typeof x==='object').slice(0,8).map(partnerNormalize):[];
+ s.partnerCands=Array.isArray(s.partnerCands)?s.partnerCands.filter(x=>x&&typeof x==='object').slice(0,16).map(partnerNormalize):[];
+ s.proposals=Array.isArray(s.proposals)?s.proposals.filter(x=>x&&typeof x==='object'&&x.state==='attente').slice(0,4):[];
+ if(!s.acq||typeof s.acq!=='object')s.acq=d.acq;s.acq.buyer=String(s.acq.buyer||'perso');s.acq.finance=['cash','pret','investisseurs'].includes(s.acq.finance)?s.acq.finance:'pret';s.acq.structure=['filiale','fusion'].includes(s.acq.structure)?s.acq.structure:'filiale';s.acq.rename=s.acq.rename?1:0;
+ // Ancien assistant simple : migré en associé quotidien, sans double salaire.
+ if(S.asst&&!s.partners.some(p=>p.legacyAsst)){const p=partnerNew('quotidien',S.asst.n);p.legacyAsst=1;p.comp='salaire';p.salary=Math.round(5500*(S.infl||1));p.since=S.asst.since||S.m;p.left=24;s.partners.push(p);S.asst=null}
+ return s}
+function socialLog(t){const s=socialNormalize();s.hist.unshift({m:S.m,t:String(t).slice(0,230)});s.hist=s.hist.slice(0,30)}
+function skillLevel(id){const xp=socialNormalize().skills[id]?socialNormalize().skills[id].xp:0;let lvl=1;SKILL_XP.forEach((x,i)=>{if(xp>=x)lvl=i+1});return lvl}
+function skillInfo(id){const s=socialNormalize(),xp=s.skills[id].xp,lvl=skillLevel(id),next=SKILL_XP[lvl]||null,prev=SKILL_XP[lvl-1]||0;
+ return{id,xp,lvl,next,prev,pct:next?Math.round(clamp((xp-prev)/(next-prev),0,1)*100):100,def:SKILL_DEFS[id]}}
+function skillBonus(id,scale){return (skillLevel(id)-1)*(scale==null?.012:scale)}
+function skillGain(id,xp,reason){if(!SKILL_DEFS[id])return null;const s=socialNormalize(),before=skillLevel(id);s.skills[id].xp=clamp(s.skills[id].xp+Math.round(xp||0),0,9999);s.skills[id].lastM=S.m;const after=skillLevel(id);
+ if(after>before){Jj(3);socialLog('Compétence '+SKILL_DEFS[id].n+' niveau '+after+(reason?' : '+reason:''));return{level:after,text:'Compétence '+SKILL_DEFS[id].n+' niveau '+after+' débloquée.'}}return null}
+function skillTrain(id){const s=socialNormalize(),info=skillInfo(id);if(!info.def)return{ok:false,text:'Compétence inconnue.'};
+ if(age()<16)return{ok:false,text:'Formation compétences dès 16 ans.'};
+ if(s.trainM!==S.m){s.trainM=S.m;s.trainCount=0}
+ if(s.trainCount>=2)return{ok:false,text:'Deux formations ciblées ce mois : le reste doit venir de la pratique, sinon stress et fatigue.'};
+ if(s.skills[id].trainM===S.m)return{ok:false,text:info.def.n+' déjà entraînée ce mois : appliquez-la en vrai pour progresser.'};
+ const cost=250+info.lvl*180;if(S.cash<cost)return{ok:false,text:'Formation '+info.def.n+' : il faut '+money(cost)+' (cours, livres, coach ou atelier).'};
+ S.cash-=cost;s.trainCount++;s.skills[id].trainM=S.m;const v=vieNormalize();v.stress=mgrClamp100(v.stress+2);v.energy=mgrClamp100(v.energy-3);
+ const up=skillGain(id,34+info.lvl*3,'formation ciblée');const now=skillInfo(id);
+ return{ok:true,text:'Formation '+info.def.n+' ('+money(cost)+') : niveau '+now.lvl+', '+now.xp+' XP'+(now.next?', prochain niveau à '+now.next+' XP':' · niveau maximum')+'. '+(up?up.text+' ':'')+info.def.fx}}
+function npcKey(raw){return String(raw||'contact').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,70)||'contact'}
+function npcRemember(key,name,role,kind,text,delta){const s=socialNormalize(),k=npcKey(key||name);let n=s.npcs[k];
+ if(!n)n=s.npcs[k]={key:k,n:String(name||'Personne').slice(0,45),role:String(role||'Contact').slice(0,55),trust:55,pos:0,neg:0,lastM:S.m,mem:[]};
+ if(name)n.n=String(name).slice(0,45);if(role)n.role=String(role).slice(0,55);
+ delta=Math.round(mgrNum(delta,0));n.trust=mgrClamp100(n.trust+delta);n.lastM=S.m;if(delta>0)n.pos++;if(delta<0)n.neg++;
+ n.mem.unshift({m:S.m,kind:String(kind||'souvenir').slice(0,35),t:String(text||'Interaction importante').slice(0,190),delta});n.mem=n.mem.slice(0,8);return n}
+function npcGet(key){return socialNormalize().npcs[npcKey(key)]||null}
+function npcTrust(key,fallback){const n=npcGet(key);return n?n.trust:(fallback==null?55:fallback)}
+function npcWhy(key){const n=npcGet(key);if(!n||!n.mem.length)return'';const m=n.mem[0];
+ return 'Mémoire : '+m.t+' ('+dateLbl(m.m)+') · confiance '+n.trust+'/100'}
+function npcList(){return Object.values(socialNormalize().npcs).sort((a,b)=>(b.lastM||0)-(a.lastM||0))}
+function rivalContext(){if(mgrCo()&&mgrSigned().length)return'manager';if(S.cos.length)return'business';if(S.job)return'carriere';return'reseaux'}
+function rivalScores(){const s=socialNormalize(),r=s.rival,g=mgrNormalize(),v=vieNormalize();
+ const bizRep=S.cos.length?Math.round(S.cos.reduce((t,c)=>t+clamp(c.rep,0,1.45),0)/S.cos.length*72):0;
+ const bizClients=S.cos.reduce((t,c)=>t+((c.biz&&c.biz.clients)||0)+agencyClients(c)*12,0);
+ return{manager:{label:'Manager / talents',you:g.rep,rival:r.rep,you2:mgrSigned().length+' talent(s)',rival2:r.talents+' talent(s)'},
+ business:{label:'Business / clients',you:bizRep,rival:Math.round(r.rep*.92),you2:bizClients+' clients suivis',rival2:r.clients*18+' clients suivis'},
+ carriere:{label:'Carrière',you:S.job?rpCareerEval():Math.round(S.pro||50),rival:r.career,you2:S.job?money(S.job.sal)+' brut':'sans poste',rival2:'poste comparable'},
+ reseaux:{label:'Réseaux / image',you:v.social.buzz,rival:mgrClamp100(45+r.followers/2500),you2:mgrAud(v.social.followers)+' followers',rival2:mgrAud(r.followers)+' followers'}}}
+function rivalEvent(kind,roll){const s=socialNormalize(),r=s.rival;if(s.choice)return s.choice;if(age()<16)return null;
+ const ctx=rivalContext();kind=kind||(ctx==='manager'?'vol_talent':ctx==='business'?'vol_client':ctx==='carriere'?'debauchage':'clash_reseaux');
+ const t=mgrSigned().slice().sort((a,b)=>b.pop-a.pop)[0],co=S.cos.slice().sort((a,b)=>(b.caAvg||0)-(a.caAvg||0))[0];
+ const target=kind==='vol_talent'&&t?t.n:kind==='vol_client'&&co?co.n:S.job?S.job.emp:'votre image publique';
+ const txt={vol_talent:r.n+' contacte '+target+' avec une avance et une commission plus basse. Le talent attend votre réaction.',
+  vol_client:r.n+' casse les prix pour prendre un gros client de '+target+'. Vos clients comparent.',
+  surenchere:r.n+' surenchérit sur une marque / un dossier que vous visiez. Répondre coûte, laisser passer aussi.',
+  coup_bas:r.n+' fait circuler une rumeur sur vos méthodes. Rien de prouvé, mais les PNJ écoutent.',
+  debauchage:'Un collègue rival prend le crédit de votre travail et vise la prochaine promotion.',
+  clash_reseaux:r.n+' vous chambre publiquement sur les réseaux. Vos followers attendent une réponse.',
+  vol_associe:r.n+' tente de débaucher votre bras droit avec un meilleur salaire ou plus de parts.'}[kind]||r.n+' vous met la pression.';
+ s.choice={kind,context:ctx,targetId:t&&kind==='vol_talent'?t.id:co&&kind==='vol_client'?co.id:null,targetName:target,h:'Rivalité : '+r.n,p:txt,createdM:S.m,expiresM:S.m+2};r.lastEventM=S.m;
+ socialLog(txt);return s.choice}
+function rivalRespond(mode,roll){const s=socialNormalize(),r=s.rival,ch=s.choice;if(!ch)return{ok:false,text:'Aucune attaque du rival en attente.'};
+ mode=['honnete','contre','sale','ignorer'].includes(mode)?mode:'honnete';
+ const x=roll==null?Math.random():roll,t=ch.targetId?mgrTalent(ch.targetId):null,co=ch.targetId?S.cos.find(c=>c.id===ch.targetId):null;
+ let p=.52+skillBonus('negociation',.025)+skillBonus('reseau',.018)+(r.respect-50)/300-(r.aggression-45)/350;
+ if(t)p+=(t.trust-55)/220+(npcTrust('talent_'+t.id,55)-55)/300;
+ if(mode==='contre')p+=.08;if(mode==='sale')p+=.16;if(mode==='ignorer')p-=.18;p=clamp(p,.08,.95);
+ const win=x<p;s.choice=null;r.heat=mgrClamp100(r.heat+(mode==='sale'?18:mode==='contre'?8:-4));
+ let text='';
+ if(mode==='ignorer'){r.rep=mgrClamp100(r.rep+3);r.wins++;if(t){t.trust=mgrClamp100(t.trust-8);npcRemember('talent_'+t.id,t.n,'Talent managé','rival','Vous avez laissé le rival approcher sans défendre le contrat.',-8)}
+  text='Vous laissez passer. '+r.n+' marque des points et reviendra plus fort.'}
+ else if(win){r.losses++;r.rep=mgrClamp100(r.rep-3);r.respect=mgrClamp100(r.respect+(mode==='honnete'?7:2));
+  if(t){t.trust=mgrClamp100(t.trust+7);t.morale=mgrClamp100(t.morale+5);npcRemember('talent_'+t.id,t.n,'Talent managé','rival','Vous avez défendu le contrat face au rival, proprement et vite.',9)}
+  if(co){co.rep=clamp(co.rep+.04,.05,1.45);if(co.biz)co.biz.clients+=Math.round(8+skillLevel('marketing')*2)}
+  if(ch.context==='carriere'){rpRep('pro',3);vieNormalize().career.perf=mgrClamp100(vieNormalize().career.perf+4)}
+  if(ch.context==='reseaux'){const v=vieNormalize();v.social.buzz=mgrClamp100(v.social.buzz+8);v.social.followers+=Math.round(300+skillLevel('marketing')*180)}
+  mgrRep(ch.context==='manager'?2:0);text='Vous gagnez ce round contre '+r.n+' ('+Math.round(p*100)+' % de chances estimées). '+(mode==='sale'?'Victoire sale : efficace, mais le rival garde une dent.':'Réputation et confiance en hausse.')}
+ else{r.wins++;r.rep=mgrClamp100(r.rep+4);r.aggression=mgrClamp100(r.aggression+4);
+  if(t){t.trust=mgrClamp100(t.trust-10);t.morale=mgrClamp100(t.morale-6);if(t.trust<28&&Math.random()<.45){t.status='parti';t.contract=null;text=t.n+' part chez le rival après votre défaite. '}npcRemember('talent_'+t.id,t.n,'Talent managé','rival','Le rival a été plus convaincant que vous sur ce coup.',-7)}
+  if(co){co.rep=clamp(co.rep-.05,.05,1.45);if(co.biz){co.biz.clients=Math.max(0,co.biz.clients-Math.round(12+r.aggression/5));co.biz.google=clamp(co.biz.google-.08,1,5)}}
+  if(ch.context==='carriere')rpRep('pro',-3);
+  if(ch.context==='reseaux'){const v=vieNormalize();v.social.buzz=mgrClamp100(v.social.buzz-9);v.stress=mgrClamp100(v.stress+5)}
+  text=(text||'')+'Le rival gagne ce round. Perte visible, mais la partie continue : renforcez confiance, réseau et négociation.'}
+ if(mode==='sale'){const cost=win?0:Math.round(800+Math.random()*2200);if(cost)bill('Conflit rival / avocat / bad buzz',cost,1);
+  npcRemember('rival',r.n,'Rival','coup_bas','Vous avez répondu par un coup bas ; il s’en souviendra.',-12);mgrRep(-2);skillGain('negociation',10,'round sale contre le rival')}
+ else skillGain(mode==='contre'?'marketing':'negociation',14,'rivalité');
+ skillGain('reseau',8,'rivalité');socialLog(text);return{ok:true,win,text}}
+function partnerNormalize(p){p.id=p.id||('assoc_'+Math.random().toString(36).slice(2,8));p.spec=PARTNER_SPECS[p.spec]?p.spec:'business';p.n=String(p.n||person()).slice(0,45);
+ ['skill','reliability','trust','morale','workload','stress'].forEach(k=>p[k]=mgrClamp100(p[k]==null?(k==='workload'?35:k==='stress'?30:60):p[k]));
+ p.personality=String(p.personality||'calme, organisé').slice(0,60);p.comp=p.comp==='parts'?'parts':'salaire';p.salary=Math.max(0,Math.round(mgrNum(p.salary,4200)));p.share=clamp(mgrNum(p.share,.12),0,.45);
+ p.since=Math.trunc(mgrNum(p.since,S.m));p.left=Math.max(0,Math.trunc(mgrNum(p.left,24)));p.excl=p.excl?1:0;p.tasks=Array.isArray(p.tasks)&&p.tasks.length?p.tasks.slice(0,5):PARTNER_SPECS[p.spec].tasks.slice(0,3);
+ p.results=p.results&&typeof p.results==='object'?p.results:{contacts:0,dossiers:0,deals:0,temps:0,erreurs:0,revenus:0};
+ ['contacts','dossiers','deals','temps','erreurs','revenus'].forEach(k=>p.results[k]=Math.max(0,Math.round(mgrNum(p.results[k],0))));
+ p.totalPaid=Math.max(0,Math.round(mgrNum(p.totalPaid,0)));p.lastReport=String(p.lastReport||'Pas encore de rapport.').slice(0,240);p.legacyAsst=p.legacyAsst?1:0;return p}
+function partnerNew(spec,name){spec=PARTNER_SPECS[spec]?spec:'business';const skill=mgrClamp100(45+Math.random()*48),rel=mgrClamp100(45+Math.random()*50);
+ return partnerNormalize({id:'assoc_'+((S.social?(S.social.partnerSeq=(S.social.partnerSeq||0)+1):1)).toString(36)+'_'+S.m.toString(36),spec,n:name||person(),skill,reliability:rel,trust:55,morale:65,workload:30,stress:28,
+ personality:rnd(['calme, très organisé','fonceur, excellent au téléphone','discret, fiable, peu bavard','créatif, parfois dispersé','rigoureux, chiffres et délais','chaleureux, réseau énorme']),
+ salary:Math.round((2600+skill*42+rel*12)/50)*50,share:Math.round((.06+skill/700)*100)/100,comp:'salaire',left:24,excl:0,tasks:PARTNER_SPECS[spec].tasks.slice(0,3)})}
+function partnerCandidates(spec){const s=socialNormalize();spec=PARTNER_SPECS[spec]?spec:'business';
+ if(!s.partnerCands.some(p=>p.spec===spec))for(let i=0;i<3;i++)s.partnerCands.unshift(partnerNew(spec));
+ s.partnerCands=s.partnerCands.slice(0,16);return s.partnerCands.filter(p=>p.spec===spec)}
+function partnerHire(id,comp,amount,roll){const s=socialNormalize(),p=s.partnerCands.find(x=>x.id===id);if(!p)return{ok:false,text:'Candidat associé introuvable.'};
+ if(age()<18)return{ok:false,text:'Engager un associé : dès 18 ans.'};
+ if(s.partners.length>=6)return{ok:false,text:'Six associés maximum : au-delà, vous passez votre vie à gérer les gestionnaires.'};
+ if(s.partners.some(x=>x.spec===p.spec))return{ok:false,text:'Vous avez déjà un associé '+PARTNER_SPECS[p.spec].n+'. Séparez-vous-en ou choisissez une autre spécialité.'};
+ comp=comp==='parts'?'parts':'salaire';amount=mgrNum(amount,comp==='parts'?p.share:p.salary);
+ let pAccept=.68+skillBonus('negociation',.03)+skillBonus('reseau',.02)+(npcTrust('assoc_'+p.id,55)-55)/250;
+ if(comp==='salaire')pAccept+=(amount-p.salary)/9000;else pAccept+=(amount-p.share)*2.2;
+ pAccept=clamp(pAccept,.08,.96);const x=roll==null?Math.random():roll;
+ if(x>pAccept){npcRemember('assoc_'+p.id,p.n,'Candidat associé','negociation','Offre jugée trop faible pour le travail demandé.',-5);
+  return{ok:false,text:p.n+' refuse : '+(comp==='salaire'?'salaire visé environ '+money(p.salary)+'/mois':'parts visées environ '+Math.round(p.share*100)+' % des bénéfices')+'. Chances estimées '+Math.round(pAccept*100)+' %.'}}
+ p.comp=comp;if(comp==='salaire')p.salary=Math.round(amount);else p.share=clamp(amount,.03,.40);p.since=S.m;p.left=24;p.trust=mgrClamp100(p.trust+8);
+ s.partnerCands=s.partnerCands.filter(x=>x.id!==id);s.partners.push(p);
+ npcRemember('assoc_'+p.id,p.n,'Associé '+PARTNER_SPECS[p.spec].n,'embauche','Contrat signé : '+(comp==='salaire'?money(p.salary)+'/mois':Math.round(p.share*100)+' % des bénéfices')+', tâches déléguées claires.',10);
+ skillGain('gestion',16,'recrutement associé');skillGain('negociation',12,'contrat associé');
+ partnerProposal(p,true);
+ return{ok:true,partner:p,text:p.n+' devient votre bras droit '+PARTNER_SPECS[p.spec].n+' : '+(comp==='salaire'?money(p.salary)+'/mois':Math.round(p.share*100)+' % des bénéfices')+'. Il/elle propose, prépare, relance et rend compte ; vous gardez les décisions importantes.'}}
+function partnerProfitBase(p){const g=mgrNormalize();
+ if(p.spec==='manager')return Math.max(0,g.last?g.last.pr:0);
+ if(p.spec==='business'||p.spec==='evenementiel'||p.spec==='sport'||p.spec==='contenu')return Math.max(0,S.cos.reduce((t,c)=>t+(c.last?c.last.pr:c.avg||0),0));
+ if(p.spec==='finance')return Math.max(0,Math.round((S.sv||0)*.004+S.cos.reduce((t,c)=>t+Math.max(0,c.avg||0),0)*.25));
+ if(p.spec==='immo')return Math.max(0,Math.round((typeof propGross==='function'?propGross():0)*.02));
+ return Math.max(0,Math.round((S.job?S.job.sal:2500)*.35))}
+function partnerPay(p){const base=partnerProfitBase(p);return p.comp==='parts'?Math.round(base*p.share):p.salary}
+function partnerBuyoutValue(p){return Math.round((p.comp==='parts'?partnerProfitBase(p)*p.share*18:p.salary*2.2)*(0.7+p.skill/120)+p.results.deals*900)}
+function partnerSeparate(id,mode){const s=socialNormalize(),p=s.partners.find(x=>x.id===id);if(!p)return{ok:false,text:'Associé introuvable.'};
+ mode=mode||'licencier';let cost=mode==='rachat'?partnerBuyoutValue(p):mode==='amiable'?Math.round(partnerPay(p)*.8):Math.round(partnerPay(p)*1.6);
+ if(S.cash<cost)return{ok:false,text:'Séparation impossible à payer : '+money(cost)+' (indemnité / rachat de parts).'};
+ S.cash-=cost;s.partners=s.partners.filter(x=>x.id!==id);s.proposals=s.proposals.filter(x=>x.partnerId!==id);
+ npcRemember('assoc_'+p.id,p.n,'Ancien associé','separation',mode==='rachat'?'Parts rachetées proprement.':mode==='amiable'?'Séparation amiable, porte entrouverte.':'Licenciement sec, confiance cassée.',mode==='licencier'?-18:6);
+ if(mode==='licencier'){vieNormalize().stress=mgrClamp100(vieNormalize().stress+5);socialNormalize().rival.aggression=mgrClamp100(socialNormalize().rival.aggression+5)}
+ skillGain('gestion',12,'séparation associé');
+ return{ok:true,cost,text:'Séparation avec '+p.n+' : '+money(cost)+(mode==='rachat'?' pour racheter ses parts.':mode==='amiable'?' d’indemnité amiable.':' de préavis/indemnité. Conséquences : charge de travail de retour sur vous.')}}
+function partnerRenegotiate(id,comp,amount,roll){const p=socialNormalize().partners.find(x=>x.id===id);if(!p)return{ok:false,text:'Associé introuvable.'};
+ comp=comp==='parts'?'parts':'salaire';amount=mgrNum(amount,comp==='parts'?p.share:p.salary);
+ const fair=comp==='parts'?clamp(.05+p.skill/650,.05,.30):Math.round((2600+p.skill*42+p.reliability*12)/50)*50;
+ let prob=.58+skillBonus('negociation',.025)+(p.trust-55)/220+((comp==='parts'?amount-fair:(amount-fair)/9000)*(comp==='parts'?2:1));
+ prob=clamp(prob,.08,.95);const x=roll==null?Math.random():roll;
+ if(x>prob){p.trust=mgrClamp100(p.trust-7);p.morale=mgrClamp100(p.morale-6);npcRemember('assoc_'+p.id,p.n,'Associé','negociation','Renégociation refusée, sentiment de ne pas être reconnu.',-7);
+  return{ok:false,text:p.n+' refuse cette renégociation. Repère juste : '+(comp==='parts'?Math.round(fair*100)+' % des bénéfices':money(fair)+'/mois')+'.'}}
+ p.comp=comp;if(comp==='salaire')p.salary=Math.round(amount);else p.share=clamp(amount,.03,.40);p.left=Math.max(p.left,18);p.trust=mgrClamp100(p.trust+8);p.morale=mgrClamp100(p.morale+7);
+ npcRemember('assoc_'+p.id,p.n,'Associé','negociation','Conditions renégociées et acceptées.',9);skillGain('negociation',14,'renégociation associé');
+ return{ok:true,text:p.n+' accepte : '+(comp==='salaire'?money(p.salary)+'/mois':Math.round(p.share*100)+' % des bénéfices')+', contrat prolongé.'}}
+function partnerProposal(p,force){const s=socialNormalize();if(!p||s.proposals.length>=3)return null;if(s.proposals.some(x=>x.partnerId===p.id)&&!force)return null;
+ const t=mgrSigned().slice().sort((a,b)=>b.pop-a.pop)[0],co=S.cos[0],listing=rpNormalize().pmes.find(x=>['active','vente'].includes(x.state));
+ const bySpec={
+ manager:t?['Contacter des marques pour '+t.n,p.n+' a préparé une liste de marques compatibles avec '+t.platform+' et peut négocier en amont. Vous validez avant signature.','marques_talent']:['Prospecter un talent',p.n+' peut repérer 2 profils et préparer les premiers messages.','prospect_talent'],
+ business:co?['Relancer clients et fournisseurs',p.n+' a trié les dossiers de '+co.n+' : relances, avis, devis et risques.','clients_business']:['Préparer un plan clients',p.n+' propose une prospection simple et mesurable.','clients_business'],
+ immo:['Dossier logement / locataires',p.n+' peut vérifier loyers, délais, travaux et opportunités.','immo'],
+ finance:listing?['Auditer '+listing.n,p.n+' peut préparer valorisation, dettes, risques cachés et financement avant rachat.','audit_rachat']:['Revoir trésorerie et dettes',p.n+' prépare un tableau clair : cash, dettes, délais, risques.','finance'],
+ quotidien:['Mettre l’admin en ordre',p.n+' rappelle les délais, classe factures/impôts/assurance et prépare les rendez-vous.','admin'],
+ evenementiel:['Préparer un événement',p.n+' contacte lieux, sponsors, staff et artistes en amont.','event'],
+ sport:['Suivre sportifs et sponsors',p.n+' prépare calendrier, sponsors, récupération et risques de blessure.','sport'],
+ contenu:['Calendrier contenu + marques',p.n+' prépare idées, posts, statistiques et contacts marques.','contenu']};
+ const x=bySpec[p.spec]||bySpec.business;
+ const prop={id:'prop_'+(++s.seq).toString(36)+'_'+S.m.toString(36),partnerId:p.id,spec:p.spec,h:x[0],p:x[1],kind:x[2],state:'attente',m:S.m};
+ s.proposals.unshift(prop);return prop}
+function partnerProposalAct(id,mode,roll){const s=socialNormalize(),prop=s.proposals.find(x=>x.id===id),p=prop?s.partners.find(x=>x.id===prop.partnerId):null;
+ if(!prop||!p)return{ok:false,text:'Proposition d’associé introuvable.'};
+ s.proposals=s.proposals.filter(x=>x.id!==id);
+ if(mode==='refuser'){p.morale=mgrClamp100(p.morale-4);npcRemember('assoc_'+p.id,p.n,'Associé','idee_refusee','Idée refusée : '+prop.h+'.',-3);
+  return{ok:true,text:'Vous refusez l’idée de '+p.n+' : '+prop.h+'. Il/elle continue le suivi quotidien.'}}
+ const x=roll==null?Math.random():roll,prob=clamp(.48+p.skill/220+p.reliability/300+skillBonus('gestion',.02),.15,.96),ok=x<prob;
+ p.workload=mgrClamp100(p.workload+14);p.results.dossiers++;p.results.contacts+=2+Math.round(p.skill/18);
+ let text='';
+ if(ok){p.results.deals++;p.trust=mgrClamp100(p.trust+5);p.morale=mgrClamp100(p.morale+5);
+  if(prop.kind==='marques_talent'){const t=mgrSigned()[0];if(t){const o=mgrMakeOffer(t);text=p.n+' a contacté les marques : nouvelle offre '+(o?o.partner+' à '+money(o.fee):'en préparation')+' pour '+t.n+'. Vous décidez dans Marques & collaborations.';p.results.revenus+=o?Math.round(o.fee*.1):0}}
+  else if(prop.kind==='prospect_talent'){const r=mgrScout('tous');text=r.ok?r.text:p.n+' a préparé la prospection, mais la trésorerie manager bloque.'}
+  else if(prop.kind==='clients_business'){S.cos.forEach(co=>{if(co.biz){co.biz.clients+=Math.round(6+p.skill/8);co.biz.google=clamp(co.biz.google+.05,1,5)}co.rep=clamp(co.rep+.02,.05,1.45)});text=p.n+' a relancé clients/fournisseurs : dossiers propres, avis et clients en hausse.'}
+  else if(prop.kind==='audit_rachat'){const listing=rpNormalize().pmes.find(y=>['active','vente'].includes(y.state));if(listing){listing.known=true;listing.audit=Math.max(listing.audit||0,1);text=p.n+' a audité '+listing.n+' : dette visible '+money(listing.debt)+', dette cachée '+money(listing.hiddenDebt)+', risques signalés avant décision.'}else text=p.n+' a revu les dossiers de rachat : rien de propre ce mois.'}
+  else if(prop.kind==='admin'){const v=vieNormalize();v.admin.order=mgrClamp100(v.admin.order+12);v.stress=mgrClamp100(v.stress-6);S.bills=S.bills.filter(b=>{if(S.cash>=b.amt){S.cash-=b.amt;return false}return true});text=p.n+' a classé l’admin, rappelé les délais et réglé ce qui pouvait l’être. Stress en baisse.'}
+  else if(prop.kind==='contenu'){const v=vieNormalize();v.social.followers+=Math.round(250+p.skill*22);v.social.buzz=mgrClamp100(v.social.buzz+6);text=p.n+' a préparé contenu et contacts marques : audience et buzz en hausse.'}
+  else{text=p.n+' a exécuté : '+prop.h+'. Dossier propre, compte rendu fait, prochaine étape claire.'}
+  p.results.temps+=6+Math.round(p.skill/10);skillGain('gestion',10,'délégation réussie')}
+ else{p.results.erreurs++;p.trust=mgrClamp100(p.trust-4);p.morale=mgrClamp100(p.morale-5);const cost=Math.round(250+Math.random()*1400);bill('Erreur de dossier délégué · '+p.n,cost,1);
+  text=p.n+' a fait une erreur sur « '+prop.h+' » : coût '+money(cost)+' en facture, confiance à reconstruire. Vous gardez la décision finale la prochaine fois.'}
+ p.lastReport=text;npcRemember('assoc_'+p.id,p.n,'Associé '+PARTNER_SPECS[p.spec].n,ok?'dossier_reussi':'erreur',text,ok?6:-6);
+ return{ok,text}}
+function partnerMonthly(log){const s=socialNormalize(),v=vieNormalize();let paid=0;
+ s.partners=s.partners.filter(p=>{partnerNormalize(p);const payAmt=partnerPay(p);paid+=payAmt;p.totalPaid+=payAmt;
+  if(p.comp==='salaire')S.cash-=payAmt;else{const co=S.cos[0];if(co&&p.spec!=='quotidien')co.treasury-=payAmt;else S.cash-=payAmt}
+  const cap=55+p.skill*.45,load=p.tasks.length*16+(s.proposals.some(x=>x.partnerId===p.id)?12:0);p.workload=mgrClamp100(load+(p.workload-50)*.25);
+  p.stress=mgrClamp100(p.stress+(p.workload>cap?10:p.workload<45?-6:1));
+  const eff=clamp((p.skill+p.reliability)/180,0.45,1.25);
+  v.stress=mgrClamp100(v.stress-Math.round(3*eff));v.energy=mgrClamp100(v.energy+Math.round(2*eff));v.admin.order=mgrClamp100(v.admin.order+Math.round(3*eff));
+  if(p.spec==='manager'&&mgrCo()){mgrRep(Math.random()<.45?1:0);mgrSigned().forEach(t=>{t.fatigue=mgrClamp100(t.fatigue-2);t.trust=mgrClamp100(t.trust+(Math.random()<.4?1:0))})}
+  if(p.spec==='business'||p.spec==='evenementiel')S.cos.forEach(co=>{if(co.biz&&Math.random()<.55){co.biz.clients+=Math.round(3*eff);co.biz.google=clamp(co.biz.google+.02,1,5)}});
+  if(p.spec==='contenu'){v.social.followers+=Math.round(120*eff);v.social.buzz=mgrClamp100(v.social.buzz+(Math.random()<.4?2:0))}
+  if(p.spec==='finance'){v.admin.order=mgrClamp100(v.admin.order+3);if(S.bills.length&&Math.random()<.5&&log)log(p.n+' signale les factures/délais avant majoration.','Associé finance','Risque signalé')}
+  p.results.contacts+=Math.round(4*eff);p.results.temps+=Math.round(8*eff);
+  const errP=clamp((100-p.reliability)/900+(p.workload>cap?.10:0)+(p.stress>78?.08:0)-skillBonus('gestion',.01),.01,.28);
+  if(Math.random()<errP){p.results.erreurs++;const cost=Math.round(300+Math.random()*1800);bill('Erreur associé · '+p.n,cost,1);p.trust=mgrClamp100(p.trust-5);
+   p.lastReport='Erreur ce mois : dossier mal suivi, coût '+money(cost)+'. À recadrer.';if(log)log(p.lastReport,'Associé '+PARTNER_SPECS[p.spec].n,'Erreur')}
+  else p.lastReport='Rapport : '+p.tasks.join(', ')+' suivis. Contacts +'+Math.round(4*eff)+', temps gagné estimé '+Math.round(8*eff)+' h, charge '+p.workload+'/100.';
+  if(Math.random()<.42)partnerProposal(p);
+  if(p.left>0)p.left--;
+  const unfair=(p.comp==='salaire'&&p.salary<2600+p.skill*34)||(p.comp==='parts'&&p.share<.05+p.skill/900);
+  if(unfair){p.morale=mgrClamp100(p.morale-6);p.trust=mgrClamp100(p.trust-4)}
+  if((p.stress>88||p.trust<24||p.left<=0)&&Math.random()<.35){npcRemember('assoc_'+p.id,p.n,'Associé','depart','Départ après surcharge, confiance basse ou fin de contrat.',-10);
+   if(log)log(p.n+' quitte son rôle d’associé '+PARTNER_SPECS[p.spec].n+' : surcharge/confiance/contrat. Charge de retour sur vous.','Associés','Départ');return false}
+  if(Math.random()<.035+s.rival.aggression/2500&&p.skill>68){rivalEvent('vol_associe');if(log)log(s.rival.n+' tente de débaucher '+p.n+'. Répondez dans Rivalité.','Rivalité','Bras droit visé')}
+  return true});
+ if(paid&&log)log('Associés/bras droits payés : '+money(paid)+' ce mois (salaires et/ou parts). En échange : dossiers, relances, délais et stress en moins.','Associés','Rémunération');
+ return paid}
+function partnerActDispatch(k,id){const done=x=>{if(x&&x.text)toast(x.text,!x.ok);return true};
+ if(k==='partnercand'){partnerCandidates(id);return true}
+ if(k==='partnerhire'){const[pid,comp]=String(id).split(':');const amt=comp==='parts'?+((($('partner-share-'+pid)||{}).value)||0)/100:+((($('partner-sal-'+pid)||{}).value)||0);return done(partnerHire(pid,comp,amt||undefined))}
+ if(k==='partnerprop'){const[pid,mode]=String(id).split(':');return done(partnerProposalAct(pid,mode))}
+ if(k==='partnerask'){const p=socialNormalize().partners.find(x=>x.id===id);if(p)partnerProposal(p,true);return done({ok:!!p,text:p?p.n+' prépare une proposition concrète.':'Associé introuvable.'})}
+ if(k==='partnersep'){const[pid,mode]=String(id).split(':');const key='rp:partnersep:'+id;if(armed!==key){armed=key;toast('Confirmez la séparation / le rachat de parts.');return true}armed=false;return done(partnerSeparate(pid,mode))}
+ if(k==='partnernego'){const[pid,comp]=String(id).split(':');const amt=comp==='parts'?+((($('partner-share-'+pid)||{}).value)||0)/100:+((($('partner-sal-'+pid)||{}).value)||0);return done(partnerRenegotiate(pid,comp,amt||undefined))}
+ return false}
+function vPartnerPanel(compact){const s=socialNormalize(),specs=Object.keys(PARTNER_SPECS);
+ const candSpec=s.partnerCands[0]?s.partnerCands[0].spec:'manager';const cands=partnerCandidates(candSpec);
+ const prop=s.proposals.map(pr=>{const p=s.partners.find(x=>x.id===pr.partnerId);return`<div class="row" style="--c:var(--gold)"><div class="who" style="grid-column:1/3"><div><b>${esc(pr.h)}</b><span class="sub">${esc(pr.p)}</span><span class="sub">Proposé par ${p?esc(p.n):'votre associé'} · vous gardez la décision importante.</span></div></div><div class="ctl"><button class="b go" data-act="rp:partnerprop" data-id="${pr.id}:valider">Valider / déléguer</button><button class="b" data-act="rp:partnerprop" data-id="${pr.id}:refuser">Refuser</button></div></div>`}).join('');
+ const mine=s.partners.map(p=>`<div class="row" style="--c:var(--accent)"><div class="who" style="grid-column:1/3"><div><b>${PARTNER_SPECS[p.spec].ico} ${esc(p.n)} · ${PARTNER_SPECS[p.spec].n}</b>
+ <span class="sub">${esc(p.personality)} · compétence ${p.skill}/100 · fiabilité ${p.reliability}/100 · confiance ${p.trust}/100 · charge ${p.workload}/100 · stress ${p.stress}/100</span>
+ <span class="sub">Rémunération : ${p.comp==='parts'?Math.round(p.share*100)+' % des bénéfices':'salaire '+money(p.salary)+'/mois'} · payé cumulé ${money(p.totalPaid)} · contrat encore ${p.left} mois</span>
+ <span class="sub">Fait au quotidien : ${p.tasks.map(esc).join(' · ')}</span>
+ <span class="sub">Résultats : ${p.results.contacts} contacts, ${p.results.dossiers} dossiers, ${p.results.deals} réussites, ${p.results.erreurs} erreurs, temps gagné estimé ${p.results.temps} h</span>
+ <span class="sub">Dernier rapport : ${esc(p.lastReport)}</span><span class="sub">${esc(npcWhy('assoc_'+p.id))}</span></div></div>
+ <div class="ctl" style="flex-wrap:wrap"><button class="b go" data-act="rp:partnerask" data-id="${p.id}">Demander une idée / un dossier</button>
+ <label class="sub">Salaire <input class="txt" id="partner-sal-${p.id}" type="number" min="0" step="100" value="${p.salary}" style="max-width:120px"></label><button class="b" data-act="rp:partnernego" data-id="${p.id}:salaire">Renégocier salaire</button>
+ <label class="sub">Parts % <input class="txt" id="partner-share-${p.id}" type="number" min="3" max="40" step="1" value="${Math.round(p.share*100)}" style="max-width:90px"></label><button class="b" data-act="rp:partnernego" data-id="${p.id}:parts">Renégocier parts</button>
+ <button class="b" data-act="rp:partnersep" data-id="${p.id}:amiable">${armed==='rp:partnersep:'+p.id+':amiable'?'Confirmer séparation amiable':'Séparation amiable'}</button>
+ <button class="b" data-act="rp:partnersep" data-id="${p.id}:rachat">${armed==='rp:partnersep:'+p.id+':rachat'?'Confirmer rachat parts · '+money(partnerBuyoutValue(p)):'Racheter ses parts · '+money(partnerBuyoutValue(p))}</button>
+ <button class="b" data-act="rp:partnersep" data-id="${p.id}:licencier">${armed==='rp:partnersep:'+p.id+':licencier'?'Confirmer licenciement':'Licencier'}</button></div></div>`).join('');
+ const candHtml=compact?'':`<details class="panel" style="margin-top:10px"><summary><b>Recruter un bras droit par spécialité</b></summary>
+ <p class="sub">Un associé par spécialité, six maximum. Il/elle contacte, prospecte, prépare, négocie en amont, suit les dossiers et rend compte. Salaire = prévisible. Parts = motivé si ça gagne, moins cher si ça perd.</p>
+ <div class="ctl l" style="flex-wrap:wrap">${specs.map(k=>`<button class="b${k===candSpec?' go':''}" data-act="rp:partnercand" data-id="${k}">${PARTNER_SPECS[k].ico} ${PARTNER_SPECS[k].n}</button>`).join('')}</div>
+ <div class="list" style="margin-top:10px">${cands.map(p=>`<div class="row" style="--c:var(--lake)"><div class="who" style="grid-column:1/3"><div><b>${esc(p.n)} · ${PARTNER_SPECS[p.spec].n}</b>
+ <span class="sub">${esc(p.personality)} · compétence ${p.skill}/100 · fiabilité ${p.reliability}/100 · repère salaire ${money(p.salary)}/mois ou ${Math.round(p.share*100)} % des bénéfices</span>
+ <span class="sub">Tâches : ${p.tasks.map(esc).join(' · ')}</span></div></div>
+ <div class="ctl" style="flex-wrap:wrap"><label class="sub">Salaire <input class="txt" id="partner-sal-${p.id}" type="number" min="0" step="100" value="${p.salary}" style="max-width:120px"></label><button class="b go" data-act="rp:partnerhire" data-id="${p.id}:salaire">Engager au salaire</button>
+ <label class="sub">Parts % <input class="txt" id="partner-share-${p.id}" type="number" min="3" max="40" step="1" value="${Math.round(p.share*100)}" style="max-width:90px"></label><button class="b" data-act="rp:partnerhire" data-id="${p.id}:parts">Engager en parts</button></div></div>`).join('')}</div></details>`;
+ return`<details class="panel" style="margin-top:10px" ${s.partners.length||s.proposals.length?'open':''}><summary><b>Associés / bras droits (${s.partners.length})</b></summary>
+ <p class="sub">Qui fait quoi, sans saturer : ${s.partners.length?s.partners.map(p=>esc(p.n)+' = '+PARTNER_SPECS[p.spec].n).join(' · '):'personne pour l’instant. Un bon associé décharge le quotidien, propose des idées et prépare les décisions.'}</p>
+ ${prop?`<h4>Propositions à valider</h4><div class="list">${prop}</div>`:''}
+ ${mine?`<div class="list" style="margin-top:10px">${mine}</div>`:''}${candHtml}</details>`}
+function vSkillsPanel(){const s=socialNormalize();
+ return`<details class="panel" style="margin-top:10px"><summary><b>Compétences du joueur</b></summary>
+ <p class="sub">Elles montent par la pratique et deux formations ciblées par mois maximum. Pas de grind vide : chaque niveau change des chances, des prix ou des risques.</p>
+ <div class="ext-grid">${Object.keys(SKILL_DEFS).map(id=>{const x=skillInfo(id),cost=250+x.lvl*180,used=s.skills[id].trainM===S.m||(s.trainM===S.m&&s.trainCount>=2);
+  return`<div class="ext-card"><b>${x.def.ico} ${x.def.n} · niveau ${x.lvl}/10</b><span class="sub">${x.xp} XP${x.next?' · prochain niveau à '+x.next+' XP':' · maximum'}</span>${mgrBar(x.pct,'--lake')}
+  <span class="sub">${x.def.fx}</span><span class="sub">${x.def.unlock}</span>
+  <button class="b" data-act="rp:skilltrain" data-id="${id}" ${used||S.cash<cost?'disabled title="'+(used?'Formation déjà faite / limite mensuelle':'Il faut '+money(cost))+'"':''}>Former · ${money(cost)}</button></div>`}).join('')}</div></details>`}
+function vNpcMemoryPanel(){const list=npcList().slice(0,8);
+ return`<details class="panel" style="margin-top:10px"><summary><b>PNJ qui se souviennent (${npcList().length})</b></summary>
+ <p class="sub">Aide, promesse tenue ou brisée, arnaque, collaboration réussie, refus propre : la confiance change les prix, offres, départs, recommandations et bad buzz.</p>
+ ${list.length?`<div class="list">${list.map(n=>`<div class="row" style="--c:${n.trust>=65?'var(--immo)':n.trust<=35?'var(--down)':'var(--gold)'}"><div class="who" style="grid-column:1/3"><div><b>${esc(n.n)} · ${esc(n.role)}</b>
+ <span class="sub">Confiance ${n.trust}/100 · souvenirs positifs ${n.pos}, négatifs ${n.neg}</span>
+ <span class="sub">${esc(npcWhy(n.key))}</span></div></div></div>`).join('')}</div>`:'<p class="muted">Aucun souvenir marquant pour l’instant. Les interactions importantes apparaîtront ici.</p>'}</details>`}
+function vRivalPanel(){const s=socialNormalize(),r=s.rival,scores=rivalScores(),ctx=rivalContext(),ch=s.choice;
+ return`<details class="panel" style="margin-top:10px" ${ch?'open':''}><summary><b>Rivalité vivante · ${esc(r.n)}</b></summary>
+ <p class="sub">Classement par terrain. Le rival peut voler talents/clients, surenchérir, salir votre image ou débaucher un associé. Réponse honnête, contre-attaque ou coup bas : conséquences différentes.</p>
+ <div class="kpi">${Object.keys(scores).map(k=>{const x=scores[k];return`<div><span>${x.label}${k===ctx?' · terrain actuel':''}</span><b>Vous ${x.you} · Rival ${x.rival}</b><span class="sub">${esc(x.you2)} contre ${esc(x.rival2)}</span></div>`}).join('')}</div>
+ <p class="sub">Agressivité ${r.aggression}/100 · respect ${r.respect}/100 · tension ${r.heat}/100 · rounds gagnés par vous ${r.losses}, par le rival ${r.wins}.</p>
+ ${ch?`<div class="mgr-alert" style="padding:12px;border-radius:14px"><b>${esc(ch.h)}</b><p class="sub">${esc(ch.p)}</p>
+ <div class="ctl l" style="flex-wrap:wrap"><button class="b go" data-act="rp:rivalrespond" data-id="honnete">Répondre honnêtement</button>
+ <button class="b" data-act="rp:rivalrespond" data-id="contre">Contre-attaquer proprement</button>
+ <button class="b" data-act="rp:rivalrespond" data-id="sale">Coup bas (risqué)</button>
+ <button class="b" data-act="rp:rivalrespond" data-id="ignorer">Ignorer</button></div></div>`:'<p class="sub">Aucune attaque en attente. Le rival bouge chaque mois en arrière-plan.</p>'}
+ </details>`}
+function vSocialSummary(){const s=socialNormalize(),r=s.rival,scores=rivalScores(),ctx=rivalContext(),x=scores[ctx];
+ const best=Object.keys(SKILL_DEFS).sort((a,b)=>skillLevel(b)-skillLevel(a))[0];
+ return`<p class="sub">Rivalité manager / business : <b>${esc(r.n)}</b> · terrain actuel ${x.label} — vous ${x.you}, rival ${x.rival} (${esc(x.you2)} contre ${esc(x.rival2)}).
+ Compétence forte : ${SKILL_DEFS[best].n} niveau ${skillLevel(best)} · PNJ avec mémoire : ${npcList().length} · associés bras droits : ${s.partners.length}${s.proposals.length?' · <b>'+s.proposals.length+' proposition(s) d’associé à valider</b>':''}${s.choice?' · <b>attaque du rival à traiter</b>':''}.</p>`}
+function socialMonthly(log){const s=socialNormalize(),v=vieNormalize();if(age()<16)return;
+ // Pratique réelle, petits gains plafonnés par le contexte.
+ if(S.job)skillGain('gestion',4,'travail salarié');
+ if(S.study)skillGain('discipline',4,'études');
+ if(S.cos.length){skillGain('gestion',5,'sociétés');skillGain('marketing',3,'clients')}
+ if(mgrCo()){skillGain('negociation',5,'manager');skillGain('reseau',4,'talents/marques')}
+ if(v.sleep>=72&&v.stress<55)skillGain('discipline',5,'sommeil/stress maîtrisés');
+ if(v.social.followers>3000)skillGain('marketing',3,'réseaux');
+ partnerMonthly(log);acqMonthly(log);intlMonthly(log);contactsMonthly(log);
+ // Rival vivant, événements plafonnés.
+ const r=s.rival,before=r.rep;
+ r.rep=mgrClamp100(r.rep+Math.round((Math.random()-.47)*6));r.career=mgrClamp100(r.career+Math.round((Math.random()-.48)*5));
+ r.followers=Math.max(0,Math.round(r.followers*(1+(Math.random()-.44)*.05)));
+ if(Math.random()<.14)r.talents=Math.max(0,r.talents+(Math.random()<.58?1:-1));
+ if(Math.random()<.16)r.clients=Math.max(0,r.clients+(Math.random()<.55?1:-1));
+ r.heat=mgrClamp100(r.heat-3);
+ const relevant=mgrCo()||S.cos.length||S.job||v.social.followers>2000;
+ if(relevant&&!s.choice&&S.m-r.lastEventM>=3&&Math.random()<.17){const ch=rivalEvent();if(ch&&log)log(ch.p+' Répondez dans Vie privée → Rivalité, ou Manager → Réputation.','Rivalité','Attaque du rival')}
+ else if(mgrCo()&&before<=mgrNormalize().rep&&r.rep>mgrNormalize().rep&&log)log(r.n+' vous dépasse en réputation manager ('+r.rep+' contre '+mgrNormalize().rep+').','Rivalité','Concurrent devant');
+ // Mémoire PNJ : aide ou bad buzz différé, plafonné.
+ if(S.m-s.lastNpcHelpM>=4){const good=npcList().find(n=>n.trust>=82),bad=npcList().find(n=>n.trust<=22);
+  if(good&&Math.random()<.30){s.lastNpcHelpM=S.m;const gain=Math.round(250+Math.random()*1400);S.cash+=gain;skillGain('reseau',10,'recommandation PNJ');
+   if(log)log(good.n+' se souvient de votre aide et vous recommande : +'+money(gain)+' d’opportunité / petit contrat.','PNJ','Recommandation')}
+  else if(bad&&Math.random()<.24){s.lastNpcHelpM=S.m;v.social.buzz=mgrClamp100(v.social.buzz-7);mgrRep(-2);
+   if(log)log(bad.n+' raconte ce que vous lui avez fait : bad buzz et confiance des partenaires en baisse.','PNJ','Mémoire négative')}}
+ vieGoalsCheck(log)}
+function socialActDispatch(k,id){const done=x=>{if(x&&x.text)toast(x.text,!x.ok);return true};
+ if(k==='skilltrain')return done(skillTrain(id));
+ if(k==='rivalrespond')return done(rivalRespond(id));
+ if(k.startsWith('partner'))return partnerActDispatch(k,id);
+ if(k.startsWith('acq'))return acqActDispatch(k,id);if(k.startsWith('intl'))return intlActDispatch(k,id);if(k.startsWith('contact'))return contactsActDispatch(k,id);
+ return false}
+
+// ===== Rachats d’entreprises : joueur, maison mère/groupe, filiale ou fusion =====
+function acqNormalizePme(p){if(!p||typeof p!=='object')return p;const sec=by(SEC,p.s)?p.s:'com';p.s=sec;const s=by(SEC,sec);
+ p.n=String(p.n||rpPmeName(sec)).slice(0,45);p.city=String(p.city||C().city).slice(0,35);p.emp=Math.max(1,Math.trunc(mgrNum(p.emp,3)));p.age=Math.max(0,Math.trunc(mgrNum(p.age,24)));
+ p.ca=Math.max(1000,Math.round(mgrNum(p.ca,s.rev*p.emp)));p.profit=Math.round(mgrNum(p.profit,p.ca*.08));p.rep=mgrClamp100(p.rep==null?65:p.rep);
+ p.debt=Math.max(0,Math.round(mgrNum(p.debt,0)));p.hiddenDebt=Math.max(0,Math.round(mgrNum(p.hiddenDebt,0)));p.trend=clamp(mgrNum(p.trend,0),-.5,.5);
+ p.owner=String(p.owner||person()).slice(0,45);p.contracts=Math.max(0,Math.trunc(mgrNum(p.contracts,2)));p.clients=Math.max(0,Math.trunc(mgrNum(p.clients,p.contracts*18+p.emp*7)));
+ p.assets=Math.max(0,Math.round(mgrNum(p.assets,s.mc*Math.max(1,p.emp/4))));p.rent=Math.max(0,Math.round(mgrNum(p.rent,s.loc*(1+p.emp/7))));
+ p.risk=mgrClamp100(p.risk==null?35+Math.random()*45:p.risk);p.audit=Math.max(0,Math.min(2,Math.trunc(mgrNum(p.audit,p.known?1:0))));p.known=p.audit>0||!!p.known;
+ p.motive=String(p.motive||rnd(['retraite du fondateur','besoin de liquidités','croissance trop rapide','associés en désaccord','recentrage du groupe','succession familiale compliquée'])).slice(0,70);
+ p.listedM=Math.trunc(mgrNum(p.listedM,S.m));p.rivalBid=Math.max(0,Math.round(mgrNum(p.rivalBid,0)));p.counter=p.counter&&typeof p.counter==='object'?p.counter:null;
+ p.state=['active','vente','bought','merged','faillite'].includes(p.state)?p.state:'active';return p}
+function acqSeedListings(){const r=rpNormalize();r.pmes=r.pmes.map(acqNormalizePme).filter(Boolean);
+ if(!r.acqSeed){const seeds=[['res','Bistrot du Quai',7],['gar','Garage des Pins',6],['studio','Studio Nova Léman',5],['vet','Maison Vague E-commerce',6],['saas','AlpFlow SaaS',8],['clubsport','FC Rive Nord',14],['agmkt','Agence Pixel & Associés',6],['agtal','Talents Rive Management',5],['barb','Barber Club Lausanne',4],['gym','Force Léman Coaching',7]];
+  seeds.forEach(([sec,n,emp])=>{if(!r.pmes.some(p=>p.n===n)){const p=rpNewPme({s:sec,n,emp});p.state='vente';acqNormalizePme(p);r.pmes.unshift(p)}});
+  // Une cible rivale identifiable, rachetable si le joueur devient plus fort.
+  if(!r.pmes.some(p=>p.rivalTarget)){const p=rpNewPme({s:'agtal',n:'Agence Rivale du Lac — filiale talents',emp:9});p.rivalTarget=1;p.state='vente';p.rep=socialNormalize().rival.rep;acqNormalizePme(p);r.pmes.unshift(p)}
+  r.acqSeed=1}
+ r.pmes=r.pmes.slice(0,34);return r.pmes}
+function acqValuation(p){acqNormalizePme(p);const annualCa=p.ca*12,annualProfit=p.profit*12;
+ const multiple=p.profit>0?clamp(3.2+p.rep/35+(p.trend>0?0.7:-0.4)-p.risk/90,2.2,6.5):0;
+ const earnings=Math.max(0,annualProfit*multiple),sales=Math.max(0,annualCa*(p.profit>0?.42:.20));
+ const clientVal=p.clients*420,assetVal=p.assets*.62,repK=.82+p.rep/260;
+ const gross=(Math.max(earnings,sales)+clientVal+assetVal)*repK;
+ const debt=p.debt+(p.known?p.hiddenDebt:p.hiddenDebt*.35);
+ const riskDiscount=gross*clamp(p.risk/520,0,.18);
+ return{value:Math.max(12000,Math.round((gross-debt-riskDiscount)/1000)*1000),annualCa,annualProfit,multiple:Math.round(multiple*10)/10,clientVal:Math.round(clientVal),assetVal:Math.round(assetVal),debt:Math.round(debt),riskDiscount:Math.round(riskDiscount)}}
+function rpPmePrice(p){const v=acqValuation(p);p.price=Math.max(15000,Math.round(v.value*(p.state==='vente'?1.04:1.13)/1000)*1000);return p.price}
+function acqAuditCost(p,level){return Math.round((level>=2?8500:3800)*(1+p.emp/28)*(1-skillBonus('finance',.025)))}
+function rpDueDiligence(pmeId,level,roll){const p=rpNormalize().pmes.find(x=>x.id===pmeId);if(!p)return{ok:false,text:'Société introuvable.'};acqNormalizePme(p);
+ level=level>=2?2:1;if(p.audit>=level)return{ok:false,text:'Audit déjà fait à ce niveau pour '+p.n+'.'};
+ const cost=acqAuditCost(p,level);if(!pay(cost,'l’audit / due diligence'))return{ok:false,text:'Liquidités insuffisantes pour l’audit : '+money(cost)+'.'};
+ p.audit=level;p.known=true;skillGain('finance',level>=2?22:14,'audit de rachat');skillGain('reseau',6,'vendeur / dossier');
+ npcRemember('vendeur_'+p.id,p.owner,'Vendeur de '+p.n,'audit','Audit sérieux avant rachat, questions précises sur dettes et contrats.',5);
+ const v=acqValuation(p);
+ return{ok:true,cost,valuation:v,text:'Audit '+(level>=2?'approfondi':'simple')+' '+p.n+' ('+money(cost)+') : CA '+money(v.annualCa)+'/an, bénéfice '+money(v.annualProfit)+'/an, dette visible '+money(p.debt)+', dette cachée '+money(p.hiddenDebt)+', clients '+p.clients+', contrats '+p.contracts+', loyer '+money(p.rent)+'/mois, risque '+p.risk+'/100. Valorisation estimée '+money(v.value)+'.'}}
+function acqNegotiate(pmeId,offer,roll){const p=rpNormalize().pmes.find(x=>x.id===pmeId);if(!p||!['active','vente'].includes(p.state))return{ok:false,text:'Société non rachetable.'};
+ const ask=rpPmePrice(p);offer=Math.round(offer||ask*.9);const trust=npcTrust('vendeur_'+p.id,55);
+ let prob=.30+(offer/ask-.72)*1.55+skillBonus('negociation',.035)+skillBonus('finance',.018)+(trust-55)/260-(p.rivalBid>offer?.16:0);
+ prob=clamp(prob,.05,.96);const x=roll==null?Math.random():roll;
+ if(x<prob){p.counter={amount:offer,until:S.m+2};npcRemember('vendeur_'+p.id,p.owner,'Vendeur de '+p.n,'negociation','Offre acceptée en principe à '+money(offer)+'.',8);skillGain('negociation',18,'négociation rachat');
+  return{ok:true,accepted:true,amount:offer,text:p.owner+' accepte en principe '+money(offer)+' pour '+p.n+' (prix demandé '+money(ask)+'). Finalisez le rachat avant que le rival surenchérisse.'}}
+ const counter=Math.round((offer+ask*(p.state==='vente'?.94:.98))/2/1000)*1000;p.counter={amount:counter,until:S.m+2,counter:true};
+ npcRemember('vendeur_'+p.id,p.owner,'Vendeur de '+p.n,'negociation','Offre jugée basse, contre-proposition à '+money(counter)+'.',-3);skillGain('negociation',10,'contre-proposition rachat');
+ return{ok:false,counter,amount:counter,text:p.owner+' contre-propose '+money(counter)+' pour '+p.n+' (demandé '+money(ask)+', votre offre '+money(offer)+'). Audit et confiance aident à faire baisser.'}}
+function acqFinancing(offer,finance){finance=['cash','pret','investisseurs'].includes(finance)?finance:'cash';
+ if(finance==='pret')return{cash:Math.round(offer*.35),debt:Math.round(offer*.65),investor:0,share:0,label:'prêt bancaire 65 %'};
+ if(finance==='investisseurs')return{cash:Math.round(offer*.45),debt:Math.round(offer*.15),investor:Math.round(offer*.40),share:.28,label:'investisseurs 40 % contre 28 % des bénéfices'};
+ return{cash:offer,debt:0,investor:0,share:0,label:'comptant'}}
+function acqCreateContracts(co,p){for(let i=0;i<p.contracts;i++)rpContract(co,rnd(RP_BRANDS).id,i%3?'client':'fournisseur',Math.round(p.ca*(.035+Math.random()*.07)),'Contrat repris · '+p.n)}
+function rpBuyPme(pmeId,offer,finance,roll,opts){const r=rpNormalize();acqSeedListings();const p=r.pmes.find(x=>x.id===pmeId);
+ if(!p||!['active','vente'].includes(p.state))return{ok:false,text:'Société indisponible au rachat.'};
+ opts=opts&&typeof opts==='object'?opts:{};if(finance===true)finance='pret';if(finance===false||finance==null)finance=opts.finance||'cash';
+ const buyer=opts.buyerId?S.cos.find(c=>c.id===opts.buyerId):null;
+ const structure=buyer?(opts.structure==='fusion'?'fusion':'filiale'):'perso';
+ const ask=rpPmePrice(p);offer=Math.round(offer||(p.counter&&p.counter.until>=S.m?p.counter.amount:ask));
+ const x=roll==null?Math.random():roll;
+ if(offer<ask*.70&&x<.78){npcRemember('vendeur_'+p.id,p.owner,'Vendeur de '+p.n,'offre_basse','Offre très basse refusée.',-6);
+  return{ok:false,kind:'refused',price:ask,text:'Offre refusée : '+p.owner+' attend environ '+money(ask)+' pour '+p.n+'. Négociez ou auditez avant de revenir.'}}
+ if(p.rivalBid>offer&&x<.35)return{ok:false,kind:'rival',price:p.rivalBid,text:socialNormalize().rival.n+' a surenchéri à '+money(p.rivalBid)+' sur '+p.n+'. Augmentez l’offre ou laissez tomber.'}
+ const fin=acqFinancing(offer,finance),integration=Math.round(6000+offer*.035+p.emp*650);
+ const cashNeeded=fin.cash+integration;
+ if(buyer&&buyer.treasury<cashNeeded)return{ok:false,text:buyer.n+' n’a pas assez de trésorerie pour racheter : apport + intégration '+money(cashNeeded)+', trésorerie '+money(buyer.treasury)+'.'};
+ if(!buyer&&S.cash<cashNeeded)return{ok:false,text:'Apport insuffisant : '+money(cashNeeded)+' demandés (apport '+money(fin.cash)+' + intégration '+money(integration)+', financement '+fin.label+').'};
+ if(buyer)buyer.treasury-=cashNeeded;else S.cash-=cashNeeded;
+ const hidden=p.known?0:p.hiddenDebt,totalDebt=fin.debt+p.debt+hidden;
+ const keepName=!opts.rename&&!opts.newName,newName=String(opts.newName||'').trim().slice(0,40);
+ let co=null;
+ if(structure==='fusion'&&buyer){co=buyer;const s=by(SEC,p.s);
+  for(let i=0;i<p.emp;i++){const e=rpPerson(rnd(RP_ROLES)[0],s.wage);e.morale=mgrClamp100(e.morale-6);co.staff.push(e)}
+  co.emp=co.staff.length;co.caAvg+=p.ca;co.avg+=p.profit;co.debt+=totalDebt;co.rep=clamp((co.rep+p.rep/100)/2,.05,1.45);
+  co.sites.push({id:rpId('site'),n:'Site repris · '+p.n+' · '+p.city,city:p.city,kind:'lease',cap:p.emp*2,rent:p.rent,value:0,mort:0,main:false,state:'actif'});
+  if(co.biz){co.biz.clients+=p.clients;co.biz.stock+=Math.round(p.assets*.35)}acqCreateContracts(co,p);
+  co.history.unshift('Fusion / rachat de '+p.n+' pour '+money(offer)+' ('+fin.label+'), employés/contrats/site repris.');
+ }else{const s=by(SEC,p.s);co={id:rpId('co'),n:keepName?p.n:(newName||p.n+' Groupe'),s:p.s,city:p.city,emp:p.emp,app:[],mach:Math.max(1,Math.floor(p.emp/2)),rep:clamp(p.rep/100*(keepName?1:.94),.05,1.35),avg:p.profit,caAvg:p.ca,age:p.age,last:null,legal:p.emp>=10?'sarl':'ri',capital:Math.max(RP_LEGAL[p.emp>=10?'sarl':'ri'].min,Math.round(offer*.55)),treasury:Math.max(3000,Math.round(p.ca*.35)),debt:totalDebt,ownerSalary:0,dividendRate:.25,status:'active',acquired:true,parentId:buyer?buyer.id:null,groupId:buyer?(buyer.groupId||buyer.id):null,investorShare:fin.share,brandKept:keepName,integrationLeft:3};
+  rpCompanyNormalize(co,S.cos.length);while(co.staff.length<p.emp)co.staff.push(rpPerson(rnd(RP_ROLES)[0],s.wage));co.emp=co.staff.length;
+  co.sites=[{id:rpId('site'),n:'Local repris · '+p.city,city:p.city,kind:'lease',cap:p.emp*2,rent:p.rent,value:0,mort:0,main:true,state:'actif'}];
+  if(co.biz){co.biz.clients=p.clients;co.biz.google=clamp(3.2+p.rep/55,1,5);co.biz.quality=mgrClamp100(45+p.rep/2);co.biz.stock=Math.round(p.assets*.35)}
+  const agencyKind=typeof agencyKindOfSec==='function'?agencyKindOfSec(p.s):null;
+  if(agencyKind)co.agency={kind:agencyKind,level:1,branches:1,clients:p.contracts,prospectM:0,partner:null,franchise:null,mandates:p.contracts,since:S.m};
+  S.cos.push(co);acqCreateContracts(co,p);co.history.unshift('Rachat '+(buyer?'par '+buyer.n+' (maison mère)':'personnel')+' pour '+money(offer)+' ('+fin.label+'), marque '+(keepName?'gardée':'changée')+'.')}
+ p.state=structure==='fusion'?'merged':'bought';r.coId=co.id;
+ npcRemember('vendeur_'+p.id,p.owner,'Vendeur de '+p.n,'rachat','Société vendue à '+money(offer)+', employés et contrats repris.',p.known?8:2);
+ if(p.rivalTarget){const rv=socialNormalize().rival;rv.rep=mgrClamp100(rv.rep-8);rv.talents=Math.max(0,rv.talents-1);rv.heat=mgrClamp100(rv.heat+18);npcRemember('rival',rv.n,'Rival','rachat','Vous avez racheté une de ses filiales.',-14)}
+ skillGain('finance',24,'rachat entreprise');skillGain('negociation',18,'closing rachat');skillGain('gestion',16,structure==='fusion'?'fusion':'groupe / filiale');skillGain('reseau',8,'vendeur / contrats repris');
+ rpEvent('Rachat de '+p.n+' pour '+money(offer)+' ('+fin.label+')'+(buyer?', par '+buyer.n:'')+'.');
+ return{ok:true,co,price:offer,hidden,integration,financing:fin,structure,text:'Rachat conclu : '+(buyer?buyer.n+' rachète ':'' )+p.n+' pour '+money(offer)+' ('+fin.label+'), apport '+money(fin.cash)+', intégration '+money(integration)+', '+p.emp+' employés, '+p.clients+' clients, contrats et local repris. '+(structure==='fusion'?'Fusion dans '+buyer.n+'.':buyer?'Filiale de '+buyer.n+' dans votre groupe.':'Société à vous.')+(hidden?' Dette cachée découverte : '+money(hidden)+'.':'')+(keepName?' Marque gardée.':' Nom changé, réputation à reconstruire.')}}
+function rpMerge(coId,pmeId){const co=rpCo(coId),p=rpNormalize().pmes.find(x=>x.id===pmeId);if(!co||!p)return{ok:false,text:'Fusion impossible.'};
+ return rpBuyPme(pmeId,rpPmePrice(p),'pret',0,{buyerId:co.id,structure:'fusion'})}
+function acqRestructure(coId,mode){const co=S.cos.find(c=>c.id===coId)||rpCo();if(!co)return{ok:false,text:'Société introuvable.'};bizNormalize(co);
+ const modes={synergies:[12000,'Synergies groupe : achats, clients croisés, fournisseurs renégociés.'],digital:[9000,'Digitalisation : site, CRM, automatisation, contenu.'],qualite:[8000,'Qualité / service : formation, process, avis clients.'],couts:[4000,'Réduction des coûts : renégociation loyer/fournisseurs, gaspillage traqué.'],rebrand:[10000,'Nouveau nom / image : marque plus claire, clients à rassurer.']};
+ const m=modes[mode];if(!m)return{ok:false,text:'Restructuration inconnue.'};if(co.treasury<m[0])return{ok:false,text:'Trésorerie insuffisante pour restructurer : '+money(m[0])+'.'};
+ co.treasury-=m[0];
+ if(mode==='synergies'){co.caAvg=Math.round(co.caAvg*1.06);co.avg+=Math.round(Math.abs(co.caAvg)*.025);if(co.biz)co.biz.clients+=25}
+ if(mode==='digital'){co.caAvg=Math.round(co.caAvg*1.08);if(co.biz){co.biz.clients+=40;co.biz.google=clamp(co.biz.google+.08,1,5)}skillGain('creativite',12,'digitalisation')}
+ if(mode==='qualite'){co.rep=clamp(co.rep+.06,.05,1.45);if(co.biz){co.biz.quality=mgrClamp100(co.biz.quality+12);co.biz.google=clamp(co.biz.google+.15,1,5)}}
+ if(mode==='couts'){co.avg+=Math.round(Math.abs(co.caAvg)*.04);co.staff.forEach(e=>e.morale=mgrClamp100(e.morale-5))}
+ if(mode==='rebrand'){co.rep=clamp(co.rep-.02,.05,1.45);co.caAvg=Math.round(co.caAvg*1.04);skillGain('marketing',14,'rebranding')}
+ co.integrationLeft=Math.max(0,(co.integrationLeft||0)-1);skillGain('gestion',16,'restructuration');
+ co.history.unshift('Restructuration : '+m[1]);
+ return{ok:true,text:co.n+' restructurée ('+money(m[0])+') : '+m[1]}}
+function acqSellCompany(coId,roll){const co=S.cos.find(c=>c.id===coId);if(!co)return{ok:false,text:'Société introuvable.'};
+ if(co.mgrAgency)return mgrSell();
+ const parent=co.parentId?S.cos.find(c=>c.id===co.parentId):null;
+ const x=roll==null?Math.random():roll,value=Math.max(0,Math.round(rpCompanyValue(co)*(.82+x*.36)*(1-(co.investorShare||0))));
+ S.cos=S.cos.filter(c=>c.id!==co.id);rpNormalize().contracts.forEach(c=>{if(c.coId===co.id)c.state='terminé'});
+ if(parent)parent.treasury+=value;else S.cash+=value;
+ npcRemember('acheteur_'+co.id,socialNormalize().rival.n,'Acheteur / rival','revente','Revente de '+co.n+' à '+money(value)+'.',value>rpCompanyValue(co)?-4:5);
+ skillGain('finance',18,'revente société');skillGain('negociation',12,'revente');
+ return{ok:true,value,text:co.n+' revendue pour '+money(value)+(parent?' à la maison mère '+parent.n:' sur votre compte')+'. Employés, contrats et dettes partent avec l’acheteur dans le jeu.'}}
+function acqMonthly(log){const r=rpNormalize();acqSeedListings();
+ r.pmes.forEach(p=>{if(!['active','vente'].includes(p.state))return;
+  if(Math.random()<.10){p.rivalBid=Math.round(rpPmePrice(p)*(.88+Math.random()*.22)/1000)*1000;
+   if(p.rivalBid>rpPmePrice(p)*1.02&&log)log(socialNormalize().rival.n+' surenchérit sur '+p.n+' : environ '+money(p.rivalBid)+'.','Rachats','Surenchère rivale')}
+  if(p.counter&&S.m>p.counter.until)p.counter=null;
+  if(S.m-p.listedM>14&&p.state==='vente'){p.state='active';p.listedM=S.m}});
+ S.cos.forEach(co=>{if(co.investorShare>0&&co.avg>0){const div=Math.round(co.avg*co.investorShare);if(co.treasury>div){co.treasury-=div;if(log)log('Investisseurs de '+co.n+' : part de bénéfices '+money(div)+' versée.','Rachats','Investisseurs')}}
+  if(co.parentId){const parent=S.cos.find(c=>c.id===co.parentId);if(parent&&Math.random()<.5){const syn=Math.round(Math.max(0,co.caAvg)*.018);co.treasury+=syn;parent.treasury+=Math.round(syn*.5);
+   if(log&&Math.random()<.25)log('Synergies groupe : '+parent.n+' ↔ '+co.n+', clients/fournisseurs croisés +'+money(syn)+'.','Groupe','Synergies')}}
+  if(co.integrationLeft>0){co.integrationLeft--;co.staff.forEach(e=>e.morale=mgrClamp100(e.morale+2));
+   if(co.integrationLeft===0&&log)log(co.n+' est intégrée : employés, contrats et routines stabilisés.','Rachats','Intégration terminée')}
+  if(co.treasury<-25000&&co.debt>co.caAvg*10&&Math.random()<.10){co.status='faillite';co.rep=clamp(co.rep-.12,.05,1.45);
+   if(log)log(co.n+' frôle la faillite : trésorerie négative et dette lourde. Restructurez, vendez ou injectez du cash.','Business','Risque de faillite')}})}
+function acqGroupTree(){const roots=S.cos.filter(c=>!c.parentId||!S.cos.some(x=>x.id===c.parentId));
+ if(!S.cos.length)return'<p class="muted">Aucune société pour l’instant. Créez-en une ou rachetez une PME dans Marché / rachat.</p>';
+ const line=(co,depth)=>{const kids=S.cos.filter(c=>c.parentId===co.id);
+  return`<div style="margin-left:${depth*18}px"><b>${depth?'↳ ':''}${esc(co.n)}</b> <span class="sub">${by(SEC,co.s).n} · valeur ${money(rpCompanyValue(co))} · dette ${money(co.debt||0)} · ${co.emp} employés${co.investorShare?' · investisseurs '+Math.round(co.investorShare*100)+' %':''}${co.integrationLeft?' · intégration '+co.integrationLeft+' mois':''}</span>
+  <div class="ctl l" style="flex-wrap:wrap;margin:4px 0 8px"><button class="b" data-act="rp:acqrestructure" data-id="${co.id}:synergies">Synergies</button><button class="b" data-act="rp:acqrestructure" data-id="${co.id}:digital">Digitaliser</button><button class="b" data-act="rp:acqrestructure" data-id="${co.id}:qualite">Qualité</button><button class="b" data-act="rp:acqrestructure" data-id="${co.id}:couts">Réduire coûts</button><button class="b" data-act="rp:acqsell" data-id="${co.id}">${armed==='rp:acqsell:'+co.id?'Confirmer revente':'Revendre'}</button></div>
+  ${kids.map(k=>line(k,depth+1)).join('')}</div>`};
+ return`<details class="panel" style="margin-top:10px" open><summary><b>Arbre du groupe / maison mère</b></summary>
+ <p class="sub">Une entreprise peut en racheter une autre : filiale gardée séparée ou fusion complète. Synergies, dettes reprises et intégration sont suivies ici, en secondaire.</p>
+ ${roots.map(c=>line(c,0)).join('')}</details>`}
+function acqActDispatch(k,id){const done=x=>{if(x&&x.text)toast(x.text,!x.ok);return true};const s=socialNormalize();
+ if(k==='acqbuyer'){s.acq.buyer=id;return true}if(k==='acqfinance'){s.acq.finance=id;return true}if(k==='acqstructure'){s.acq.structure=id;return true}
+ if(k==='acqrename'){s.acq.rename=s.acq.rename?0:1;return true}
+ if(k==='acqaudit'){const[pid,lvl]=String(id).split(':');return done(rpDueDiligence(pid,+lvl))}
+ if(k==='acqnegotiate'){const p=rpNormalize().pmes.find(x=>x.id===id);const pct=+((($('acq-offer-'+id)||{}).value)||90);return done(acqNegotiate(id,Math.round(rpPmePrice(p)*pct/100)))}
+ if(k==='acqbuy'){const p=rpNormalize().pmes.find(x=>x.id===id);const offer=p&&p.counter&&p.counter.until>=S.m?p.counter.amount:rpPmePrice(p);
+  const key='rp:acqbuy:'+id;if(armed!==key){armed=key;toast('Confirmez le rachat de '+(p?p.n:'la société')+' pour '+money(offer)+' ('+s.acq.finance+', '+(s.acq.buyer==='perso'?'vous en personne':s.acq.structure)+').');return true}
+  armed=false;return done(rpBuyPme(id,offer,s.acq.finance,null,{buyerId:s.acq.buyer==='perso'?null:s.acq.buyer,structure:s.acq.structure,rename:!!s.acq.rename,newName:(($('acq-newname')||{}).value)||''}))}
+ if(k==='acqrestructure'){const[cid,mode]=String(id).split(':');return done(acqRestructure(cid,mode))}
+ if(k==='acqsell'){const key='rp:acqsell:'+id;if(armed!==key){armed=key;toast('Confirmez la revente définitive de cette société/filiale.');return true}armed=false;return done(acqSellCompany(id))}
+ return false}
+
+// ===== Expansion internationale depuis la Suisse (secondaire Business / Manager) =====
+const INTL_COUNTRIES={
+ fr:{n:'France',flag:'🇫🇷',tier:1,demand:72,cost:1.00,tax:.25,fx:.96,lang:'Français',culture:'Proche, mais administration et concurrence parisienne fortes',risk:28,visa:'Facile depuis la Suisse'},
+ de:{n:'Allemagne',flag:'🇩🇪',tier:1,demand:78,cost:1.05,tax:.30,fx:.96,lang:'Allemand',culture:'Process, qualité, gros marché',risk:24,visa:'Facile depuis la Suisse'},
+ uk:{n:'Angleterre / Royaume-Uni',flag:'🇬🇧',tier:2,demand:82,cost:1.28,tax:.25,fx:1.12,lang:'Anglais',culture:'Finance, médias, musique, concurrence mondiale',risk:38,visa:'Formalités depuis le Brexit'},
+ us:{n:'États-Unis',flag:'🇺🇸',tier:3,demand:96,cost:1.45,tax:.27,fx:.88,lang:'Anglais',culture:'Énorme marché, marketing agressif, procès faciles',risk:52,visa:'Visa / sponsor souvent nécessaire'},
+ ae:{n:'Dubaï / Émirats',flag:'🇦🇪',tier:2,demand:84,cost:1.35,tax:.09,fx:.24,lang:'Anglais / arabe',culture:'Luxe, influenceurs, immobilier, règles locales strictes',risk:46,visa:'Résidence / sponsor local simplifié'},
+ cn:{n:'Chine',flag:'🇨🇳',tier:3,demand:94,cost:.82,tax:.25,fx:.12,lang:'Mandarin',culture:'Plateformes locales, production, partenaires indispensables',risk:68,visa:'Visa et partenaire local fortement conseillés'},
+ it:{n:'Italie',flag:'🇮🇹',tier:1,demand:68,cost:.92,tax:.28,fx:.96,lang:'Italien',culture:'Mode, food, famille, délais variables',risk:34,visa:'Facile depuis la Suisse'},
+ es:{n:'Espagne',flag:'🇪🇸',tier:1,demand:66,cost:.86,tax:.25,fx:.96,lang:'Espagnol',culture:'Tourisme, lifestyle, prix plus doux',risk:32,visa:'Facile depuis la Suisse'},
+ jp:{n:'Japon',flag:'🇯🇵',tier:3,demand:80,cost:1.22,tax:.30,fx:.006,lang:'Japonais',culture:'Qualité extrême, codes sociaux précis',risk:42,visa:'Formalités et partenaire local'},
+ br:{n:'Brésil',flag:'🇧🇷',tier:2,demand:74,cost:.72,tax:.34,fx:.16,lang:'Portugais',culture:'Sport, musique, énorme public, instabilité',risk:62,visa:'Formalités variables'}};
+function intlNormalize(){const s=socialNormalize();if(!s.intl||typeof s.intl!=='object')s.intl={markets:{},hist:[],lastEventM:-99};
+ if(!s.intl.markets||typeof s.intl.markets!=='object')s.intl.markets={};
+ Object.keys(INTL_COUNTRIES).forEach(id=>{const m=s.intl.markets[id]&&typeof s.intl.markets[id]==='object'?s.intl.markets[id]:{};
+  s.intl.markets[id]={rep:mgrClamp100(m.rep==null?35:m.rep),presence:['aucune','remote','partenaire','bureau','filiale'].includes(m.presence)?m.presence:'aucune',
+  level:Math.max(0,Math.min(5,Math.trunc(mgrNum(m.level,0)))),clients:Math.max(0,Math.round(mgrNum(m.clients,0))),partners:Math.max(0,Math.round(mgrNum(m.partners,0))),
+  associateId:m.associateId||null,talentId:m.talentId||null,last:Math.round(mgrNum(m.last,0)),total:Math.round(mgrNum(m.total,0)),since:Math.trunc(mgrNum(m.since,0))}});
+ s.intl.hist=Array.isArray(s.intl.hist)?s.intl.hist.slice(0,24):[];return s.intl}
+function intlUnlock(id){const c=INTL_COUNTRIES[id];if(!c)return{ok:false,text:'Pays inconnu.'};
+ const rep=Math.max(mgrNormalize().rep,S.cos.length?Math.round(Math.max(...S.cos.map(x=>x.rep))*72):0,vieNormalize().social.buzz);
+ const cash=Math.max(S.cash,...S.cos.map(x=>x.treasury||0),0);
+ const need=c.tier===1?{cash:25000,rep:45,skill:2}:c.tier===2?{cash:90000,rep:58,skill:3}:{cash:220000,rep:70,skill:4};
+ const skill=Math.max(skillLevel('reseau'),skillLevel('marketing'),skillLevel('finance'));
+ if(cash<need.cash)return{ok:false,text:c.n+' verrouillé : il faut environ '+money(need.cash)+' de cash/trésorerie pour démarrer proprement.'};
+ if(rep<need.rep)return{ok:false,text:c.n+' verrouillé : réputation '+need.rep+'/100 requise (actuel '+rep+').'};
+ if(skill<need.skill)return{ok:false,text:c.n+' verrouillé : compétence réseau/marketing/finance niveau '+need.skill+' requise.'};
+ return{ok:true,need,rep,cash,skill}}
+function intlCost(id,mode){const c=INTL_COUNTRIES[id],base={remote:6000,partenaire:22000,bureau:75000,filiale:160000,envoyer:9000,marque:14000}[mode]||10000;
+ return Math.round(base*c.cost*(1-skillBonus('finance',.02)))}
+function intlAct(id,mode,roll){const c=INTL_COUNTRIES[id],intl=intlNormalize(),m=intl.markets[id];if(!c)return{ok:false,text:'Pays inconnu.'};
+ const un=intlUnlock(id);if(!un.ok)return un;
+ const cost=intlCost(id,mode);const co=S.cos.slice().sort((a,b)=>(b.treasury||0)-(a.treasury||0))[0];
+ const payer=co&&co.treasury>=cost?co:null;
+ if(!payer&&S.cash<cost)return{ok:false,text:'Expansion '+c.n+' impossible : il faut '+money(cost)+' (cash ou trésorerie société).'};
+ if(payer)payer.treasury-=cost;else S.cash-=cost;
+ const x=roll==null?Math.random():roll;
+ const prob=clamp(.52+skillBonus('reseau',.03)+skillBonus('negociation',.025)+skillBonus('marketing',.02)+(m.rep-40)/220-c.risk/420,0.12,0.96);
+ const ok=x<prob;let text='';
+ if(mode==='remote'){m.presence=m.presence==='aucune'?'remote':m.presence;m.level=Math.max(m.level,1);m.clients+=ok?Math.round(12+c.demand/4):3;m.rep=mgrClamp100(m.rep+(ok?6:-2));
+  text=(ok?'Travail à distance lancé':'Démarrage à distance difficile')+' en '+c.n+' ('+money(cost)+') : clients test, langue '+c.lang+', devise/risque de change simplifiés.'}
+ else if(mode==='partenaire'){m.presence='partenaire';m.level=Math.max(m.level,2);m.partners+=ok?1:0;m.clients+=ok?Math.round(35+c.demand/2):8;m.rep=mgrClamp100(m.rep+(ok?9:-3));
+  npcRemember('partenaire_'+id,'Partenaire '+c.n,'Partenaire international',ok?'partenariat':'partenariat_rate',ok?'Partenariat/franchise signé, règles locales à respecter.':'Partenariat fragile, malentendus culturels.',ok?9:-5);
+  text=(ok?'Partenariat / franchise signé':'Partenariat fragile')+' en '+c.n+' ('+money(cost)+') : '+c.culture+'.'}
+ else if(mode==='bureau'||mode==='filiale'){m.presence=mode;m.level=Math.max(m.level,mode==='filiale'?4:3);m.clients+=ok?Math.round(60+c.demand):15;m.rep=mgrClamp100(m.rep+(ok?11:-4));
+  if(ok&&payer){payer.sites.push({id:rpId('site'),n:(mode==='filiale'?'Filiale ':'Bureau ')+c.n,city:c.n,kind:'lease',cap:18,rent:Math.round(3200*c.cost),value:0,mort:0,main:false,state:'actif'})}
+  text=(ok?(mode==='filiale'?'Filiale ouverte':'Bureau ouvert'):'Ouverture compliquée')+' en '+c.n+' ('+money(cost)+') : loyer, staff local, taxes/règles simplifiées, visa : '+c.visa+'.'}
+ else if(mode==='envoyer'){const p=socialNormalize().partners[0],t=mgrSigned()[0];
+  if(p){m.associateId=p.id;p.workload=mgrClamp100(p.workload+18);p.results.dossiers++;p.lastReport='Mission '+c.n+' : rendez-vous, marques/clients, risques et compte rendu.'}
+  if(t){m.talentId=t.id;t.fatigue=mgrClamp100(t.fatigue+10);t.pop=mgrClamp100(t.pop+(ok?3:-1))}
+  m.rep=mgrClamp100(m.rep+(ok?8:-3));m.clients+=ok?25:5;
+  text='Mission '+c.n+' ('+money(cost)+') : '+(p?p.n+' envoyé sur place pour négocier et suivre les dossiers. ':'')+(t?t.n+' en déplacement promo. ':'')+(ok?'Retours positifs, contacts locaux créés.':'Décalage culturel/logistique, peu de résultats.')}
+ else if(mode==='marque'){const t=mgrSigned()[0];if(t){const o=mgrMakeOffer(t);if(o){o.partner=o.partner+' · '+c.n;o.fee=Math.round(o.fee*(0.8+c.demand/70));o.travel=true}}
+  m.rep=mgrClamp100(m.rep+(ok?7:-2));m.clients+=ok?20:4;
+  text='Collaboration marques/talents en '+c.n+' ('+money(cost)+') : '+(ok?'offre internationale préparée dans Manager → Marques.':'marques prudentes, réputation locale à construire.')}
+ else return{ok:false,text:'Action internationale inconnue.'}
+ intl.hist.unshift({m:S.m,t:text});intl.hist=intl.hist.slice(0,24);
+ skillGain('reseau',16,'expansion '+c.n);skillGain('marketing',12,'marché '+c.n);skillGain('finance',10,'devise/taxes '+c.n);
+ if(ok&&Math.random()<.35){const r=socialNormalize().rival;r.aggression=mgrClamp100(r.aggression+4);text+=' '+r.n+' remarque votre expansion et prépare une réponse.'}
+ return{ok,text}}
+function intlBuyLocal(id){const c=INTL_COUNTRIES[id];if(!c)return{ok:false,text:'Pays inconnu.'};const un=intlUnlock(id);if(!un.ok)return un;
+ const r=rpNormalize();let p=r.pmes.find(x=>x.country===id&&['active','vente'].includes(x.state));
+ if(!p){const sec=rnd(['res','gar','studio','vet','saas','agmkt','agtal','clubsport','import','formation']);p=rpNewPme({s:sec,emp:4+Math.floor(Math.random()*12)});
+  p.n=(by(SEC,sec).n.split(' ')[0])+' '+c.n+' Groupe';p.city=c.n;p.country=id;p.state='vente';acqNormalizePme(p);r.pmes.unshift(p)}
+ const m=intlNormalize().markets[id];m.presence=m.presence==='aucune'?'partenaire':m.presence;
+ return{ok:true,pme:p,text:'Société locale repérée en '+c.n+' : '+p.n+', prix demandé '+money(rpPmePrice(p))+'. Auditez/négociez/rachetez dans Marché / rachat, idéalement via votre maison mère.'}}
+function intlMonthly(log){const intl=intlNormalize();let total=0;
+ Object.keys(INTL_COUNTRIES).forEach(id=>{const c=INTL_COUNTRIES[id],m=intl.markets[id];if(m.presence==='aucune'||m.level<=0)return;
+  const base=m.clients*(18+c.demand*.55)*m.level*(0.55+m.rep/90);
+  const fx=1+(Math.random()-.5)*.10,taxK=1-c.tax*.45,cost=m.level*(900*c.cost)+m.partners*700;
+  let net=Math.round(base*fx*taxK-cost);
+  if(Math.random()<c.risk/900){const loss=Math.round(1200+Math.random()*6500);net-=loss;m.rep=mgrClamp100(m.rep-6);
+   if(log)log('Risque pays en '+c.n+' : logistique/politique/scandale, coût '+money(loss)+', réputation locale en baisse.','International','Risque '+c.n)}
+  else if(Math.random()<.07){m.rep=mgrClamp100(m.rep+5);m.clients+=Math.round(10+c.demand/6);
+   if(log)log('Bonne vague en '+c.n+' : clients et réputation locale en hausse.','International',c.n)}
+  m.last=net;m.total+=net;total+=net;
+  const co=S.cos[0];if(co)co.treasury+=net;else S.cash+=net;
+  if(Math.random()<.05){const r=socialNormalize().rival;r.followers+=Math.round(500+Math.random()*4000);
+   if(log)log(r.n+' se développe aussi à l’international et vous concurrence sur les marques.','Rivalité','Expansion rivale')}});
+ if(total&&log)log('International : résultat net du mois '+money(total)+' après coûts, taxes simplifiées et change. Base suisse conservée.','International','Résultat');
+ return total}
+function vIntlPanel(){const intl=intlNormalize();
+ return`<details class="panel" style="margin-top:10px"><summary><b>Expansion internationale depuis la Suisse</b></summary>
+ <p class="sub">Déblocage progressif selon cash, réputation et compétences réseau/marketing/finance. Remote → partenaire/franchise → bureau/filiale → rachat local. Taxes, devise, langue, visas et risques simplifiés.</p>
+ <div class="ext-grid">${Object.keys(INTL_COUNTRIES).map(id=>{const c=INTL_COUNTRIES[id],m=intl.markets[id],un=intlUnlock(id);
+  return`<div class="ext-card"><b>${c.flag} ${c.n} · palier ${c.tier}</b>
+  <span class="sub">Demande ${c.demand}/100 · coûts ×${String(c.cost).replace('.',',')} · taxes simplifiées ${Math.round(c.tax*100)} % · risque ${c.risk}/100</span>
+  <span class="sub">${c.lang} · ${c.culture}</span><span class="sub">Visa/déplacements : ${c.visa}</span>
+  <span class="sub">Présence : ${m.presence} · niveau ${m.level}/5 · réputation locale ${m.rep}/100 · clients ${m.clients} · dernier mois ${money(m.last)}</span>
+  ${un.ok?`<div class="ctl l" style="flex-wrap:wrap">
+   <button class="b" data-act="rp:intl" data-id="${id}:remote">Remote · ${money(intlCost(id,'remote'))}</button>
+   <button class="b" data-act="rp:intl" data-id="${id}:partenaire">Partenaire/franchise · ${money(intlCost(id,'partenaire'))}</button>
+   <button class="b" data-act="rp:intl" data-id="${id}:envoyer">Envoyer associé/talent · ${money(intlCost(id,'envoyer'))}</button>
+   <button class="b" data-act="rp:intl" data-id="${id}:marque">Marques/talents · ${money(intlCost(id,'marque'))}</button>
+   <button class="b go" data-act="rp:intl" data-id="${id}:bureau">Bureau · ${money(intlCost(id,'bureau'))}</button>
+   <button class="b go" data-act="rp:intl" data-id="${id}:filiale">Filiale · ${money(intlCost(id,'filiale'))}</button>
+   <button class="b" data-act="rp:intlbuy" data-id="${id}">Racheter une société locale</button></div>`
+  :`<p class="sub" style="color:var(--down)">${esc(un.text)}</p>`}</div>`}).join('')}</div>
+ ${intl.hist.length?`<p class="sub">Dernier fait international : ${esc(intl.hist[0].t)}</p>`:''}</details>`}
+function intlActDispatch(k,id){const done=x=>{if(x&&x.text)toast(x.text,!x.ok);return true};
+ if(k==='intl'){const[country,mode]=String(id).split(':');return done(intlAct(country,mode))}
+ if(k==='intlbuy')return done(intlBuyLocal(id));
+ return false}
+
+// ===== Contacts / réseau : rencontres, introductions, portes ouvertes =====
+const CONTACT_DOORS={
+ marques:{n:'Marques / sponsoring',ico:'🏷️'},labels:{n:'Labels / musique',ico:'🎧'},clubs:{n:'Clubs / sport',ico:'🏟️'},
+ investisseurs:{n:'Investisseurs / finance',ico:'💼'},clients:{n:'Clients business',ico:'🧾'},fournisseurs:{n:'Fournisseurs',ico:'🚚'},
+ employeurs:{n:'Employeurs / carrière',ico:'👔'},medias:{n:'Médias / réseaux',ico:'🎙️'},immobilier:{n:'Immobilier',ico:'🏠'},
+ international:{n:'International',ico:'🌍'},talents:{n:'Talents / créateurs',ico:'⭐'}};
+const CONTACT_CONTEXTS=['à un mariage','au travail','au sport','en soirée','à un concert','après un match','à un événement business','en voyage','dans un café business','chez des amis','en famille','sur les réseaux sociaux','à une conférence','via un associé'];
+function contactsNormalize(){const s=socialNormalize();if(!Array.isArray(s.contacts))s.contacts=[];
+ s.contacts=s.contacts.filter(c=>c&&typeof c==='object').slice(0,40).map(c=>{c.id=c.id||('contact_'+Math.random().toString(36).slice(2,8));
+  c.n=String(c.n||person()).slice(0,45);c.role=String(c.role||'Contact bien placé').slice(0,60);c.door=CONTACT_DOORS[c.door]?c.door:'clients';
+  c.level=Math.max(1,Math.min(5,Math.trunc(mgrNum(c.level,1))));c.trust=mgrClamp100(c.trust==null?50:c.trust);c.power=mgrClamp100(c.power==null?50:c.power);
+  c.context=String(c.context||'rencontre').slice(0,50);c.country=String(c.country||'Suisse').slice(0,35);c.since=Math.trunc(mgrNum(c.since,S.m));
+  c.lastM=Math.trunc(mgrNum(c.lastM,S.m));c.promiseM=Math.trunc(mgrNum(c.promiseM,0));c.intros=Math.max(0,Math.trunc(mgrNum(c.intros,0)));c.fake=!!c.fake;c.note=String(c.note||'').slice(0,160);return c});
+ if(s.contactChoice&&typeof s.contactChoice==='object'){if(S.m>(s.contactChoice.expiresM||S.m)+2)s.contactChoice=null}else s.contactChoice=null;
+ s.lastContactM=Math.trunc(mgrNum(s.lastContactM,-99));return s}
+function contactNew(context,roll){const doors=Object.keys(CONTACT_DOORS),door=rnd(doors);
+ const roles={marques:'Responsable sponsoring',labels:'A&R / label manager',clubs:'Directeur sportif adjoint',investisseurs:'Investisseur privé',clients:'Dirigeant PME',fournisseurs:'Grossiste / fournisseur',employeurs:'Responsable recrutement',medias:'Journaliste / créateur média',immobilier:'Courtier immobilier',international:'Business developer international',talents:'Scout talents / créateurs'};
+ const countries=['Suisse','Suisse','Suisse','France','Allemagne','Angleterre','Dubaï','États-Unis'];
+ return{id:'contact_'+(++socialNormalize().seq).toString(36)+'_'+S.m.toString(36),n:person(),role:roles[door],door,level:1,
+ trust:mgrClamp100(42+Math.random()*38+skillBonus('reseau',25)),power:mgrClamp100(35+Math.pow(Math.random(),1.4)*62),
+ context:context||rnd(CONTACT_CONTEXTS),country:rnd(countries),since:S.m,lastM:S.m,intros:0,
+ fake:Math.random()<clamp(.16-skillBonus('reseau',.012)-skillBonus('finance',.008),.04,.20),
+ note:'Peut ouvrir : '+CONTACT_DOORS[door].n.toLowerCase()+'. À entretenir, pas juste collectionner.'}}
+function contactEncounter(force,roll){const s=contactsNormalize();if(s.contactChoice)return s.contactChoice;if(age()<16)return null;
+ if(!force&&S.m-s.lastContactM<2)return null;
+ let c=contactNew();if(Math.random()<.30){c.context='à un mariage';c.door=rnd(['talents','clubs','labels','marques']);c.role=c.door==='talents'?'Agent de joueurs':c.door==='clubs'?'Dirigeant de club':c.door==='labels'?'A&R / label manager':'Responsable sponsoring';c.note='Rencontré par hasard à un mariage : peut faire entrer dans le milieu si la relation est entretenue.'}s.lastContactM=S.m;
+ s.contactChoice={contact:c,expiresM:S.m+2,h:'Rencontre bien placée',
+ p:'Scène : vous croisez '+c.n+', '+c.role.toLowerCase()+' ('+c.country+'), '+c.context+'. Discussion naturelle, puis choix : discuter un peu, échanger les contacts, ou rester discret. Ce contact peut ouvrir le milieu : '+CONTACT_DOORS[c.door].n.toLowerCase()+'. Mais tout contact n’est pas fiable, et une promesse non tenue se souvient.'};
+ return s.contactChoice}
+function contactExchange(mode){const s=contactsNormalize(),ch=s.contactChoice;if(!ch)return{ok:false,text:'Aucune rencontre en attente.'};
+ const c=ch.contact;s.contactChoice=null;
+ if(mode==='discuter'){c.trust=mgrClamp100(c.trust+8);c.level=Math.max(c.level,2);npcRemember('contact_'+c.id,c.n,c.role,'discussion','Bonne discussion avant échange de contacts, impression sérieuse.',8);skillGain('reseau',10,'discussion mariage/événement')}
+ if(mode==='refuser'||mode==='discret'){npcRemember('contact_'+c.id,c.n,c.role,'contact_refuse','Vous avez refusé poliment d’échanger vos contacts.',-2);skillGain('reseau',5,'rencontre refusée proprement');
+  return{ok:true,text:'Vous restez discret et ne prenez pas le contact de '+c.n+'. Poli, zéro risque, zéro porte ouverte.'}}
+ if(s.contacts.some(x=>x.id===c.id))return{ok:false,text:'Contact déjà dans votre carnet.'};
+ s.contacts.unshift(c);s.contacts=s.contacts.slice(0,40);
+ npcRemember('contact_'+c.id,c.n,c.role,'contact','Contacts échangés '+c.context+'; porte possible : '+CONTACT_DOORS[c.door].n+'.',7);
+ skillGain('reseau',16,'nouveau contact');skillGain('marketing',6,'présentation personnelle');
+ return{ok:true,contact:c,text:'Contact ajouté : '+c.n+', '+c.role+' ('+c.country+'), influence '+c.power+'/100, confiance '+c.trust+'/100. Entretenez-le par message, café ou événement avant de demander une intro.'}}
+function contactMaintain(id,mode,roll){const s=contactsNormalize(),c=s.contacts.find(x=>x.id===id);if(!c)return{ok:false,text:'Contact introuvable.'};
+ const costs={message:0,cafe:45,event:180};mode=costs[mode]!=null?mode:'message';const cost=costs[mode];
+ if(S.cash<cost)return{ok:false,text:'Il faut '+money(cost)+' pour entretenir ce contact ainsi.'};S.cash-=cost;
+ const x=roll==null?Math.random():roll,prob=clamp(.58+skillBonus('reseau',.03)+skillBonus('negociation',.015)+(mode==='event'?.14:mode==='cafe'?.09:0),.15,.97);
+ c.lastM=S.m;c.promiseM=0;
+ if(x<prob){c.trust=mgrClamp100(c.trust+(mode==='event'?12:mode==='cafe'?9:5));if(c.trust>72&&c.level<5)c.level++;
+  npcRemember('contact_'+c.id,c.n,c.role,'entretien','Relation entretenue ('+mode+'), échanges utiles et confiance en hausse.',8);
+  skillGain('reseau',mode==='message'?7:13,'entretien réseau');
+  return{ok:true,text:c.n+' apprécie : confiance '+c.trust+'/100, relation niveau '+c.level+'/5. Une introduction devient plus crédible.'}}
+ c.trust=mgrClamp100(c.trust-4);npcRemember('contact_'+c.id,c.n,c.role,'entretien','Message sans réponse ou rendez-vous décalé.',-3);
+ return{ok:false,text:c.n+' ne répond pas vraiment ce coup-ci. Confiance '+c.trust+'/100. Réessayez plus tard, sans forcer.'}}
+function contactIntro(id,roll){const s=contactsNormalize(),c=s.contacts.find(x=>x.id===id);if(!c)return{ok:false,text:'Contact introuvable.'};
+ if(c.trust<48||c.level<2){c.promiseM=S.m+3;return{ok:false,text:c.n+' ne vous connaît pas assez pour risquer sa réputation. Entretenez la relation : confiance '+c.trust+'/100, niveau '+c.level+'/5. Promesse notée : recontactez-le sous 3 mois.'}}
+ const x=roll==null?Math.random():roll;
+ if(c.fake&&x<.55){const loss=Math.round(300+Math.random()*1800);bill('Faux contact / frais d’introduction douteux · '+c.n,loss,1);
+  c.trust=mgrClamp100(c.trust-25);npcRemember('contact_'+c.id,c.n,c.role,'arnaque','Introduction douteuse, frais demandés, porte qui n’existait pas vraiment.',-22);
+  skillGain('reseau',10,'arnaque contact évitée la prochaine fois');skillGain('finance',8,'faux contact');
+  return{ok:false,text:'Faux contact : '+c.n+' vous fait payer '+money(loss)+' de « frais » pour une porte floue. Leçon réseau : vérifier avant de payer.'}}
+ const prob=clamp(.42+c.power/260+(c.trust-50)/220+skillBonus('reseau',.03)+skillBonus('negociation',.02),.12,.96);
+ if(x>prob){c.trust=mgrClamp100(c.trust-6);npcRemember('contact_'+c.id,c.n,c.role,'intro_ratee','Introduction demandée trop tôt ou dossier pas assez solide.',-5);
+  return{ok:false,text:c.n+' essaie, mais la porte ne s’ouvre pas cette fois ('+Math.round(prob*100)+' % estimés). Renforcez dossier, réputation ou relation.'}}
+ c.intros++;c.trust=mgrClamp100(c.trust+6);c.lastM=S.m;if(c.level<5&&c.intros%2===0)c.level++;
+ let text='';
+ if(c.door==='marques'||c.door==='labels'){const t=mgrSigned()[0];if(t){const o=mgrMakeOffer(t);text=c.n+' vous introduit auprès d’une marque/label : offre '+(o?o.partner+' à '+money(o.fee):'en préparation')+' pour '+t.n+'.'}else text=c.n+' vous présente à une marque : réputation manager +4, dossier prêt quand vous aurez un talent.';mgrRep(4)}
+ else if(c.door==='talents'||c.door==='clubs'){const g=mgrNormalize();const t=mgrNewTalent(c.door==='clubs'?'sport':null,8);g.prospects.unshift(t);text=c.n+' vous recommande '+t.n+' ('+MGR_CATS[t.cat].n+', popularité '+t.pop+'). Prospect ajouté dans Manager.'}
+ else if(c.door==='clients'){S.cos.forEach(co=>{if(co.biz){co.biz.clients+=Math.round(10+c.power/5);co.biz.google=clamp(co.biz.google+.05,1,5)}co.rep=clamp(co.rep+.03,.05,1.45)});text=c.n+' vous introduit chez des clients : dossiers et réputation business en hausse.'}
+ else if(c.door==='fournisseurs'){S.bills=S.bills.map(b=>({...b,amt:Math.max(0,Math.round(b.amt*.92))}));text=c.n+' négocie un meilleur fournisseur : factures en attente réduites de 8 % dans le jeu.'}
+ else if(c.door==='investisseurs'){const amt=Math.round(8000+c.power*650);const co=S.cos[0];if(co)co.treasury+=amt;else S.cash+=amt;text=c.n+' vous présente un investisseur : '+money(amt)+' injectés '+(co?'dans '+co.n:'sur votre compte')+' contre suivi sérieux du dossier.'}
+ else if(c.door==='employeurs'){rpRep('pro',5);vieNormalize().career.network=mgrClamp100(vieNormalize().career.network+10);text=c.n+' parle de vous à un employeur : réseau carrière et réputation pro en hausse.'}
+ else if(c.door==='medias'){const v=vieNormalize();v.social.followers+=Math.round(600+c.power*55);v.social.buzz=mgrClamp100(v.social.buzz+9);text=c.n+' vous fait passer dans un média/compte influent : followers et buzz en hausse.'}
+ else if(c.door==='immobilier'){const amt=Math.round(1500+c.power*45);S.cash+=amt;text=c.n+' vous signale une opportunité immobilière avant les autres : gain/bonne affaire estimée '+money(amt)+' dans le jeu.'}
+ else if(c.door==='international'){const intl=intlNormalize(),ids=Object.keys(INTL_COUNTRIES),cid=ids.find(k=>intlUnlock(k).ok)||'fr',m=intl.markets[cid];
+  m.rep=mgrClamp100(m.rep+10);m.clients+=Math.round(15+c.power/4);if(m.presence==='aucune'){m.presence='remote';m.level=Math.max(m.level,1)}
+  text=c.n+' vous introduit en '+INTL_COUNTRIES[cid].n+' : réputation locale et clients en hausse, présence à distance ouverte.'}
+ else text=c.n+' vous ouvre une porte : '+CONTACT_DOORS[c.door].n+'.';
+ npcRemember('contact_'+c.id,c.n,c.role,'introduction',text,11);
+ skillGain('reseau',20,'introduction réussie');skillGain('negociation',10,'porte ouverte');
+ if(Math.random()<.18){const r=socialNormalize().rival;r.aggression=mgrClamp100(r.aggression+3);text+=' '+r.n+' entend parler de cette intro et surveille votre réseau.'}
+ return{ok:true,text}}
+function contactsMonthly(log){const s=contactsNormalize();
+ s.contacts.forEach(c=>{if(c.promiseM&&S.m>c.promiseM){c.trust=mgrClamp100(c.trust-14);npcRemember('contact_'+c.id,c.n,c.role,'promesse_brisee','Vous aviez promis de recontacter / envoyer un dossier, puis silence.',-14);c.promiseM=0;if(log)log(c.n+' se souvient d’une promesse non tenue : confiance réseau en baisse.','Réseau','Promesse brisée')}if(S.m-c.lastM>6)c.trust=mgrClamp100(c.trust-2);
+  if(c.trust<18&&Math.random()<.12){npcRemember('contact_'+c.id,c.n,c.role,'perdu','Relation laissée mourir, contact froid.',-8)}});
+ s.contacts=s.contacts.filter(c=>c.trust>8);
+ if(!s.contactChoice&&age()>=16&&Math.random()<clamp(.16+skillBonus('reseau',.012)+(socialNormalize().partners.length?.05:0),.10,.38)){
+  const ch=contactEncounter(false);if(ch&&log)log(ch.p,'Réseau','Rencontre bien placée')}
+ if(s.contacts.length&&Math.random()<.06){const c=rnd(s.contacts),r=socialNormalize().rival;
+  if(log)log(r.n+' essaie de passer par '+c.n+' avant vous. Entretenez vos contacts importants.','Rivalité','Réseau visé')}}
+function vContactsPanel(){const s=contactsNormalize(),ch=s.contactChoice;
+ return`<details class="panel" style="margin-top:10px" ${ch?'open':''}><summary><b>Contacts / réseau · portes ouvertes</b></summary>
+ <p class="sub">Rencontres au travail, sport, soirée, événement, voyage, business ou réseaux. Échangez, entretenez, puis demandez une introduction. Faux contacts et demandes abusives possibles.</p>
+ ${ch?`<div class="mgr-alert" style="padding:12px;border-radius:14px;margin-bottom:10px"><b>${esc(ch.h)} : ${esc(ch.contact.n)}</b>
+ <p class="sub">${esc(ch.p)} Influence ${ch.contact.power}/100 · confiance ${ch.contact.trust}/100.</p>
+ <div class="ctl l" style="flex-wrap:wrap"><button class="b" data-act="rp:contactexchange" data-id="discuter">Discuter puis échanger</button><button class="b go" data-act="rp:contactexchange" data-id="oui">Échanger les contacts</button><button class="b" data-act="rp:contactexchange" data-id="discret">Rester discret</button></div></div>`:''}
+ <div class="ctl l" style="flex-wrap:wrap"><button class="b" data-act="rp:contactmeet">Chercher une rencontre / événement réseau</button></div>
+ ${s.contacts.length?`<div class="ext-grid" style="margin-top:8px">${s.contacts.slice(0,12).map(c=>`<div class="ext-card">
+ <b>${CONTACT_DOORS[c.door].ico} ${esc(c.n)} · niveau ${c.level}/5</b>
+ <span class="sub">${esc(c.role)} · ${esc(c.country)} · rencontré ${esc(c.context)}</span>
+ <span class="sub">Porte : ${CONTACT_DOORS[c.door].n} · influence ${c.power}/100 · confiance ${c.trust}/100 · intros ${c.intros}</span>
+ <span class="sub">${esc(npcWhy('contact_'+c.id)||c.note)}</span>
+ <div class="ctl l" style="flex-wrap:wrap"><button class="b" data-act="rp:contactmaintain" data-id="${c.id}:message">Message</button>
+ <button class="b" data-act="rp:contactmaintain" data-id="${c.id}:cafe">Café · ${money(45)}</button>
+ <button class="b" data-act="rp:contactmaintain" data-id="${c.id}:event">Événement · ${money(180)}</button>
+ <button class="b go" data-act="rp:contactintro" data-id="${c.id}">Demander une intro</button></div></div>`).join('')}</div>`
+ :'<p class="muted">Aucun contact bien placé pour l’instant. Avancez les mois, allez aux événements, développez réseau/marketing : les rencontres arrivent par contexte.</p>'}
+ </details>`}
+function contactsActDispatch(k,id){const done=x=>{if(x&&x.text)toast(x.text,!x.ok);return true};
+ if(k==='contactmeet'){const ch=contactEncounter(true);return done(ch?{ok:true,text:ch.p}:{ok:false,text:'Aucune rencontre utile ce mois.'})}
+ if(k==='contactexchange')return done(contactExchange(id));
+ if(k==='contactmaintain'){const[cid,mode]=String(id).split(':');return done(contactMaintain(cid,mode))}
+ if(k==='contactintro')return done(contactIntro(id));
+ return false}
 
 function rpBizAgences(){const r=rpNormalize(),co=rpCo(),mine=S.cos.filter(c=>c.agency),active=co&&co.agency?co:null;
  const q=norm(r.agencyQ||''),sort=r.agencySort||'nom';
@@ -5348,7 +6061,7 @@ function rpAct(a,id){const r=rpNormalize();const done=x=>{if(x&&x.text)toast(x.t
  if(a==='quit'&&S.job){const x=rpResignAsk();if(x.kind==='counteroffer')return done(x);return done(rpResignLeave())}
  if(a==='cocreate'){const legal=(($('co-legal')||{}).value)||'sarl',cap=(($('co-capital')||{}).value)||0,name=(($('co-name')||{}).value)||'';if(!S.bizAcct){toast('Ouvrez d’abord un compte commercial, sous Argent, Banque.',1);return true}return done(rpCreateCompany(id,name,legal,+cap||undefined))}
  if(['hire','fire','cfc','afp'].includes(a)){const co=S.cos[+id];if(!co)return true;if(a==='hire')return done(rpHire(co,'production'));if(a==='fire')return done(rpFire(co,co.staff[co.staff.length-1].id));return done(rpAddApprentice(co,a.toUpperCase()))}
- if(!String(a).startsWith('rp:'))return false;const k=a.slice(3),co=rpCo();if(k.startsWith('mgr'))return mgrAct(k,id);if(k.startsWith('vie'))return vieActDispatch(k,id);if(k.startsWith('bet'))return betActDispatch(k,id);if(k.startsWith('biz'))return bizAct(k,id);
+ if(!String(a).startsWith('rp:'))return false;const k=a.slice(3),co=rpCo();if(k.startsWith('mgr'))return mgrAct(k,id);if(k.startsWith('vie'))return vieActDispatch(k,id);if(k.startsWith('bet'))return betActDispatch(k,id);if(k.startsWith('biz'))return bizAct(k,id);if(/^(partner|acq|skill|rival|intl|contact)/.test(k))return socialActDispatch(k,id);if(k==='dd')return done(rpDueDiligence(id,1));if(k==='buy')return done(rpBuyPme(id,null,'cash'));if(k==='buyfin')return done(rpBuyPme(id,null,'pret'));if(k==='merge')return done(rpMerge(co&&co.id,id));
  if(k==='view'){r.view=id;return true}if(k==='cosel'){r.coId=id;return true}if(k==='search'){r.q=(($('rp-q')||{}).value||'').slice(0,60);return true}if(k==='sort'){r.sort=id;return true}
  if(k==='raise')return done(rpCareerAsk(+((($('rp-raise-amt')||{}).value)||0),(($('rp-raise-arg')||{}).value)||'resultats'));
  if(k==='careeraccept')return done(rpCareerAccept());if(k==='careerrefuse'){r.career.offer=null;toast('Offre refusée. La direction s’en souviendra.');return true}
@@ -6108,7 +6821,7 @@ function extNpcInteract(id,action,roll){const e=extNormalize(),n=extNpc(id);if(!
  if(action==='sortir'&&pay(45,'la sortie'))Jj(3); if(action==='aider')Jj(2);
  const talked=new Set(e.npcs.filter(x=>x.mem.length>1).map(x=>x.id));extMission('npc',talked.size);
  if(n.id==='crush'&&n.rel>=70&&!S.partner&&action==='drague'){S.partner={n:n.n,since:S.m,live:false,mar:false};extPhone(n.n,'Bon… on arrête de tourner autour du pot ? On tente vraiment, toi et moi.');extTrophy('couple','Une vraie relation')}
- return{ok:true,npc:n,text:n.n+' : relation '+Math.round(n.rel)+'/100. '+n.mem[0]}}
+ try{npcRemember('suisse_'+n.id,n.n,n.role,'suisse_rp',n.mem[0]||'Interaction en Suisse RP.',kind==='aider'?9:kind==='sortir'?6:3);skillGain('reseau',8,'PNJ Suisse RP')}catch(e){}return{ok:true,npc:n,text:n.n+' : relation '+Math.round(n.rel)+'/100. '+n.mem[0]+' '+(typeof npcWhy==='function'?npcWhy('suisse_'+n.id):'')}}
 function extTravel(city,quarter){const e=extNormalize(),c=EXT_CITIES.find(x=>x[0]===city);if(!c)return{ok:false,text:'Ville introuvable.'};
  const cost=city===e.city?12:38;if(!pay(cost,'le trajet CFF'))return{ok:false,text:'Pas assez pour le billet.'};
  e.city=city;e.quarter=quarter||c[2][0];Jj(1);extEvent('Tu arrives à '+city+', quartier '+e.quarter+'. Nouvelles têtes, nouvelles occasions.');
