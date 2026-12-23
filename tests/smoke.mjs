@@ -172,7 +172,7 @@ vm.runInContext(`
   if(!h.ok||sarl.staff.length!==staffBeforeOrg+1||sa.staff.length!==saStaff||sarl.staff.some(e=>sa.staff.includes(e)))throw new Error('personnels non séparés');
   const app=rpAddApprentice(sarl,'CFC');if(!app.ok)throw new Error('apprenti absent');
   app.app.left=1;app.app.skill=90;const empBefore=sarl.emp;rpApprenticeDone(sarl,app.app,()=>{});
-  if(sarl.emp!==empBefore+1||!sarl.staff.some(e=>e.n===app.app.pn))throw new Error('apprenti diplômé non embauché');
+  const decApp1=creditNormalize().apprDecisions.find(d=>d.name===app.app.pn);if(!decApp1)throw new Error('décision apprenti diplômé absente');apprenticeDecisionAct(decApp1.id,'engager',0);if(sarl.emp!==empBefore+1||!sarl.staff.some(e=>e.n===app.app.pn))throw new Error('apprenti diplômé non embauché après décision patron');
 
   const cul=rpBrandService('culligan',1,sarl.id,0);
   if(!cul.ok||!S.rp.contracts.some(c=>c.partner==='Culligan'&&c.kind==='fournisseur'))throw new Error('fontaine Culligan absente');
@@ -748,7 +748,7 @@ vm.runInContext(`
   or=orgStartRecruit(orgCo,'admin','commerce','interne');if(!or.ok)throw new Error('recrutement interne gratuit absent');
   or=rpAddApprentice(orgCo,'CFC');if(!or.ok||!orgCo.app.length||!orgCo.app[0].sal||!orgCo.app[0].former)throw new Error('apprenti CFC organisation absent');
   const appTest=orgCo.app[0];appTest.skill=90;appTest.school=90;appTest.motivation=90;const staffBeforeApp=orgCo.staff.length;rpApprenticeDone(orgCo,appTest,()=>{});orgCo.app=orgCo.app.filter(a=>a!==appTest);
-  if(orgCo.staff.length<=staffBeforeApp)throw new Error('apprenti qualifié non embauché');
+  const decApp2=creditNormalize().apprDecisions.find(d=>d.name===appTest.pn);if(!decApp2)throw new Error('décision apprenti qualifié absente');apprenticeDecisionAct(decApp2.id,'engager',0);if(orgCo.staff.length<=staffBeforeApp)throw new Error('apprenti qualifié non embauché après décision');
   or=orgSetMode(orgCo,'passif');if(!or.ok||orgCo.org.mode!=='passif')throw new Error('mode passif absent');
   const capTestOrg=orgCapacity(orgCo);if(!Number.isFinite(capTestOrg.load+capTestOrg.occ+capTestOrg.payRatio))throw new Error('capacité NaN');
   or=orgCapacityAction(orgCo,'overtime');if(!or.ok)throw new Error('heures sup capacité absentes');
@@ -798,12 +798,91 @@ vm.runInContext(`
   for(let i=0;i<60;i++){S.m++;orgMonthly(()=>{});finMonthly(()=>{});normalizeState()}
   if(S.cos.some(c=>!Number.isFinite(c.treasury)||c.staff.some(e=>!Number.isFinite(e.sal+e.morale+e.loyalty+e.fatigue))))throw new Error('longue organisation NaN');
 
+  // Crédit, leasing, fiches, frais, budgets, Outlook, apprentis, argent sale, fiscalité, actifs, voiture
+  delete S.credit;normalizeState();creditNormalize();
+  S.job={f:'log',lvl:2,emp:'Culligan',sal:6500,since:S.m-24,tt:'Magasinier-technicien',sal13:true,holidays:25,tele:false,grade:2,contract:'CDI',probationUntil:S.m-12};S.pours=0;S.cash=80000;normalizeState();
+  let cr=loanQuote('perso',20000,36,0,null);if(cr.decision==='refus'||!(cr.monthly>0&&cr.total>cr.financed))throw new Error('éligibilité prêt perso incorrecte '+JSON.stringify(cr));
+  let lr=loanApply(cr.id);if(!lr.ok||!creditNormalize().loans.length||creditDebt()<=0)throw new Error('déblocage prêt absent');
+  const balBefore=creditNormalize().loans[0].balance;creditMonthly(()=>{},{sal:6500,tax:600});if(!(creditNormalize().loans[0].balance<balBefore*1.01))throw new Error('mensualité prêt non appliquée');
+  lr=loanRenegotiate(creditNormalize().loans[0].id);if(!lr.ok)throw new Error('renégociation prêt absente');
+  lr=loanEarly(creditNormalize().loans[0].id,1000);if(!lr.ok)throw new Error('remboursement anticipé absent');
+  S.pours=1;cr=loanEligibility('perso',20000,36,0,null);if(cr.decision!=='refus')throw new Error('prêt poursuites devrait refuser');S.pours=0;
+  const bizCo=orgCo;bizCo.treasury=500000;bizCo.caAvg=120000;bizCo.avg=20000;cr=loanQuote('rachat',150000,72,22500,bizCo);lr=loanApply(cr.id);if(!lr.ok||!creditNormalize().loans.some(x=>x.type==='rachat'))throw new Error('prêt rachat/expansion absent '+JSON.stringify(lr));
+  // retard/défaut
+  const lateLoan=creditNormalize().loans.find(x=>x.type==='perso');S.cash=0;for(let i=0;i<3;i++)creditMonthly(()=>{},{sal:0,tax:0});if(!['late','default','closed'].includes(lateLoan.status)||creditNormalize().late<1)throw new Error('retard/défaut prêt absent');S.pours=0;S.cash=120000;
+  // leasing voiture + matériel
+  S.car=null;S.dip.permis=true;let lq=leaseQuote('voiture',32000,48,3200,true);if(lq.decision==='refus'||!(lq.monthly>0&&lq.residual>0&&lq.kmYear===15000))throw new Error('devis leasing voiture incorrect');
+  lr=leaseApply();if(!lr.ok||!S.car||!leaseForCar())throw new Error('leasing voiture non signé');
+  const cb=carCostBreakdown(S.car);if(!(cb.fuel>0&&cb.insurance>0&&cb.tax>0&&cb.parking>0&&cb.maintenance>0&&cb.depreciation>0&&cb.total>cb.cash))throw new Error('coûts voiture essence/détail absents '+JSON.stringify(cb));
+  eh=vCars();clean3('voiture coûts',eh);if(!eh.includes('Carburant')||!eh.includes('Dépréciation'))throw new Error('panneau voiture essence/dépréciation absent');
+  lq=leaseQuote('materiel',18000,36,1800,false);lr=leaseApply();if(!lr.ok||!creditNormalize().leases.some(x=>x.kind==='materiel'))throw new Error('leasing matériel absent');
+  // fiches détaillées, erreur, export, patron
+  creditNormalize().forcePayError=true;empRecordPayslip(()=>{},{sal:6500,tax:700});
+  if(!empCareer().payslips.length||!empCareer().lastPayslip.avs||!empCareer().lastPayslip.unemp||!payslipText().includes('AVS/AI/APG'))throw new Error('fiche détaillée absente');
+  if(!empCareer().payError)throw new Error('erreur fiche absente');lr=payslipClaim();if(!lr.ok)throw new Error('réclamation RH fiche absente');
+  creditAct('payexport');if(!empCareer().payExport.includes('FICHE DE SALAIRE'))throw new Error('export fiche absent');
+  lr=bossPayrollGenerate(bizCo);if(!lr.ok||!lr.record.rows.length||!(lr.record.total>0))throw new Error('fiches patron absentes');
+  // notes de frais employé + patron + budget
+  lr=expenseCreate('km',false);if(!lr.ok||!creditNormalize().expenses.length)throw new Error('note frais employé absente');
+  S.m++;creditMonthly(()=>{},{sal:6500,tax:600});
+  const bexp=bossExpenseCreate(bizCo);lr=bossExpenseAct(bexp.id,'accepter');if(!lr.ok)throw new Error('validation note frais patron absente '+JSON.stringify(lr));
+  const bud=budgetEnsure(bizCo);if(!bud.formation||!bud.frais||!bud.apprentis)throw new Error('budgets annuels absents');
+  lr=budgetAct(bizCo,'formation','add');if(!lr.ok)throw new Error('augmentation budget absente');
+  lr=trainingRequest();if(!lr.ok&&!/budget|Formation/.test(lr.text))throw new Error('demande formation budget absente');
+  // Outlook CC, signature, PDF, bulletins
+  outlookNotify('incident','Incident stock test','Écart stock à contrôler.','action',bizCo,'bulletin-livraison.pdf','Léa Rochat','Manager logistique');
+  const om=creditNormalize().outlook.inbox[0];if(!om||!om.body.includes('Léa Rochat')||!om.body.includes('Manager logistique')||!om.cc.includes('copie')||!om.attachment)throw new Error('Outlook CC/signature/PDF absent');
+  eh=outlookPanel();clean3('outlook panel',eh);if(!eh.includes('Outlook entreprise')||!eh.includes('Pièces jointes PDF'))throw new Error('panneau Outlook absent');
+  lr=pdfOpen(creditNormalize().outlook.attachments[0].id);if(!lr.ok)throw new Error('aperçu PDF absent');
+  const docs=deliveryDocs(bizCo);eh=bossFinancePanel(bizCo);clean3('boss finance',eh);
+  if(!eh.includes('Budgets annuels')||!eh.includes('Bulletins de livraison')||!eh.includes('signature'))throw new Error('panneau patron budgets/bulletins absent');
+  // apprenti patron refus/rival + joueur offre
+  const fakeApp={pn:'Test Apprenti',t:'CFC',n:'Logisticien',skill:90,school:90,motivation:80,sector:'logistique',siteId:bizCo.sites[0].id};
+  const decRef=apprenticeDecisionMake(bizCo,fakeApp,()=>{});lr=apprenticeDecisionAct(decRef.id,'refuser',0);if(!lr.ok||!/rival|concurrent/.test(lr.text))throw new Error('refus apprenti rival absent');
+  playerApprenticeOfferMake({k:'cfc',f:'log',emp:'Culligan'},()=>{});if(!creditNormalize().playerAppr)throw new Error('offre joueur apprenti absente');
+  lr=playerApprenticeAct('partir',0);if(!lr.ok)throw new Error('choix joueur apprenti partir absent');
+  // argent sale prudent, attrapé, prête-nom, black, régulariser
+  let dr=dirtyAct('scam','petit',.99);if(!dr.ok||!(dr.gain>0))throw new Error('scam prudent absent');
+  dr=dirtyAct('scam','gros',0);if(!dr.caught)throw new Error('scam attrapé absent');S.pours=0;S.jail=0;
+  dr=dirtyScheme('prete_nom');if(!dr.ok||!creditNormalize().dirty.schemes.length)throw new Error('prête-nom absent');
+  dr=dirtyScheme('black_employes');if(!dr.ok)throw new Error('black employés absent');
+  S.cash=200000;dr=dirtyAct('regulariser','prudent',.99);if(!dr.ok||creditNormalize().dirty.schemes.length)throw new Error('régularisation argent sale absente');
+  // défiscalisation légal/gris
+  dr=taxOptAct('pilier3a');if(!dr.ok||!/Légal/.test(dr.text))throw new Error('défiscalisation légale absente');
+  dr=taxOptAct('gris');if(!dr.ok||!/Zone grise|requalifiée/.test(dr.text))throw new Error('zone grise fiscale absente');
+  // actifs valeur état/rareté/demande/stockage/taxe
+  S.cash=200000;let ar=extBuyAsset('rolex-sub','boutique',.99);if(!ar.ok||!ar.asset.rarity||!ar.asset.demand||!ar.asset.condition)throw new Error('actif montre enrichi absent');
+  extAssetTick(.02,()=>{});ar=extSellAsset(ar.asset.id);if(!ar.ok||ar.tax==null)throw new Error('revente actif taxe absente');
+  eh=extViewAssets();clean3('actifs valeur',eh);if(!eh.includes('Montres')||!eh.includes('liquidité'))throw new Error('panneau actifs absent');
+  // panneaux banque/recherche + longue durée
+  eh=vBanqueBase();clean3('banque crédit',eh);if(!eh.includes('Prêts bancaires')||!eh.includes('Leasing détaillé')||!eh.includes('Argent sale')||!eh.includes('Défiscalisation'))throw new Error('panneau banque vague absent');
+  S.fq='pret leasing fiche salaire notes frais outlook budget apprenti';eh=vFind();clean3('recherche crédit',eh);if(!eh.includes('Prêts bancaires'))throw new Error('recherche crédit absente');
+  for(let i=0;i<36;i++){S.m++;creditMonthly(()=>{},{sal:S.job?S.job.sal:0,tax:600});normalizeState()}
+  if(!Number.isFinite(S.cash)||!Number.isFinite(nw())||creditNormalize().loans.some(x=>!Number.isFinite(x.balance+x.monthly)))throw new Error('longue durée crédit NaN');
+
+
+  // Postes bureaux/grande entreprise incarnables
+  S.job={f:'log',lvl:5,emp:'Culligan',sal:8500,since:S.m-60,sal13:true,holidays:25,grade:5,contract:'CDI'};normalizeState();
+  eh=orgRolePanel();clean3('postes entreprise',eh);
+  if(!eh.includes('CEO')||!eh.includes('CFO')||!eh.includes('Gestionnaire de stock')||!eh.includes('Directeur RH')||!eh.includes('net ~'))throw new Error('catalogue postes entreprise absent');
+  let rr=orgRoleApply('responsable_logistique',0);if(!rr.ok||S.job.tt!=='Responsable logistique'||S.job.sal!==7600)throw new Error('incarner poste responsable logistique absent');
+  S.job.grade=0;rr=orgRoleApply('ceo',0);if(rr.ok)throw new Error('CEO devrait être verrouillé grade bas');
+
+  // Postes PNJ gérables patron/manager
+  const postsTest=orgPostsEnsure(bizCo);if(postsTest.length<18)throw new Error('postes PNJ entreprise absents');
+  let pr=orgPostAct(bizCo,postsTest[0].id,'annonce',0);if(!pr.ok||!postsTest[0].holder)throw new Error('recrutement annonce poste absent');
+  pr=orgPostAct(bizCo,postsTest[0].id,'backup',0);if(!pr.ok||!postsTest[0].backup)throw new Error('backup poste absent');
+  pr=orgPostAct(bizCo,postsTest[0].id,'absence',0);if(!pr.ok||!/backup/.test(pr.text))throw new Error('absence backup poste absente');
+  pr=orgPostAct(bizCo,postsTest[1].id,'promouvoir',0);if(!pr.ok)throw new Error('promotion poste absent');
+  pr=orgPostAct(bizCo,postsTest[2].id,'licencier',0);if(!pr.ok||postsTest[2].holder)throw new Error('licenciement poste absent');
+  eh=bossFinancePanel(bizCo);clean3('postes patron panel',eh);if(!eh.includes('Postes entreprise occupés par PNJ')||!eh.includes('Annonce payante'))throw new Error('panneau postes patron absent');
+
   // Menu principal simple : Talents secondaire seulement
   if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal incorrect '+NAV.map(x=>x[1]).join('|'));
   if(NAV.some(x=>/talent/i.test(x[1])))throw new Error('Talents ne doit pas être menu principal');
-  eh=empCareerPanel();clean3('carrière manager optionnel',eh);if(!eh.includes('Carrière manager de talents (optionnel, secondaire)'))throw new Error('voie manager secondaire carrière absente');
+  S.job={f:'log',lvl:2,emp:'Culligan',sal:6500,since:S.m-24,sal13:true,holidays:25,grade:2,contract:'CDI'};normalizeState();eh=empCareerPanel();clean3('carrière manager optionnel',eh);if(!eh.includes('Carrière manager de talents (optionnel, secondaire)'))throw new Error('voie manager secondaire carrière absente');
 
 `, ctx);
 
 
-console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs, business demandés, rivalité/PNJ/compétences, associés bras droits, rachats/groupe/filiale/fusion, expansion internationale, contacts/mariage agent de joueurs, employé toute sa vie et demandes des employés côté patron, organisation/secteurs/dépôts/apprentis/managers/recrutement/capacité, manager salarié multi-sites, homme/femme, TWINT/Revolut/PayPal, TVA/fournisseurs/retours/La Poste, commandes en ligne, finition tutoriel/difficultés/scénarios/journal/téléphone/carte/accessibilité');
+console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs, business demandés, rivalité/PNJ/compétences, associés bras droits, rachats/groupe/filiale/fusion, expansion internationale, contacts/mariage agent de joueurs, employé toute sa vie et demandes des employés côté patron, organisation/secteurs/dépôts/apprentis/managers/recrutement/capacité, manager salarié multi-sites, homme/femme, TWINT/Revolut/PayPal, TVA/fournisseurs/retours/La Poste, commandes en ligne, prêts/leasing/fiches/notes de frais/budgets annuels/Outlook CC signatures PDF/bulletins livraison/apprentis qualifiés/argent sale scam prête-nom black/défiscalisation/actifs valeur/essence voiture/postes bureaux grande entreprise CEO CFO COO RH IT logistique, finition tutoriel/difficultés/scénarios/journal/téléphone/carte/accessibilité');
