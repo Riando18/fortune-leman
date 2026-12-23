@@ -589,10 +589,99 @@ vm.runInContext(`{ const clean2=(n,x)=>{if(/undefined|NaN/.test(String(x)))throw
   mh=vLoopPanel();clean2('boucle jeu',mh);
   ['Prochain objectif','Court terme','Moyen terme','Long terme','Rivalité manager','niveau de vie'].forEach(x=>{if(!mh.includes(x))throw new Error('boucle absent '+x)});
   const pts0=loopState().points;loopMonthly(()=>{});if(!(loopState().points>pts0))throw new Error('points progression absents');
+  // ===== Vague rivalité / PNJ / compétences / associés / rachats / international / contacts =====
+  // Ancienne sauvegarde sans social + ancien assistant migré sans récursion ni double salaire
+  delete S.social;S.asst={n:'Ancien Assistant Test',since:S.m-3};normalizeState();
+  if(!S.social||S.asst!==null||!socialNormalize().partners.some(p=>p.legacyAsst&&p.n==='Ancien Assistant Test'))throw new Error('migration ancien assistant incorrecte');
+  // Compétences : formation, niveau, plafonds mensuels, effets
+  S.cash=900000;socialNormalize().trainM=-99;socialNormalize().trainCount=0;
+  const xp0=skillInfo('negociation').xp;mr=skillTrain('negociation');if(!mr.ok||skillInfo('negociation').xp<=xp0)throw new Error('formation compétence incorrecte');
+  mr=skillTrain('negociation');if(mr.ok)throw new Error('formation même compétence répétée');
+  mr=skillTrain('marketing');if(!mr.ok)throw new Error('deuxième formation incorrecte');
+  mr=skillTrain('finance');if(mr.ok)throw new Error('plafond formations mensuel non respecté');
+  skillGain('finance',500,'test audit');if(skillLevel('finance')<4)throw new Error('niveau compétence finance incorrect');
+  mh=vSkillsPanel();clean2('compétences',mh);['Négociation','Marketing','Finance','Réseau','Gestion','Créativité','Discipline'].forEach(x=>{if(!mh.includes(x))throw new Error('compétence absente '+x)});
+  // PNJ mémoire positive/négative + pourquoi
+  npcRemember('test_positif','Contact Positif','Marque','aide','Vous avez aidé sans demander de retour.',24);
+  npcRemember('test_negatif','Contact Négatif','Talent','arnaque','Commission cachée découverte.',-28);
+  if(npcTrust('test_positif')<=55||npcTrust('test_negatif')>=55||!npcWhy('test_positif').includes('Mémoire'))throw new Error('mémoire PNJ incorrecte');
+  mh=vNpcMemoryPanel();clean2('PNJ mémoire',mh);if(!mh.includes('PNJ qui se souviennent'))throw new Error('panel PNJ absent');
+  // Rivalité : événement + réponses honnête/contre/sale/ignorer
+  ['honnete','contre','sale','ignorer'].forEach(mode=>{socialNormalize().choice=null;const ev=rivalEvent('coup_bas');if(!ev)throw new Error('événement rival absent');
+    mr=rivalRespond(mode,0);if(!mr.ok)throw new Error('réponse rival '+mode+' incorrecte')});
+  mh=vRivalPanel();clean2('rivalité',mh);['Rivalité vivante','Manager / talents','Business / clients','Carrière','Réseaux'].forEach(x=>{if(!mh.includes(x))throw new Error('rivalité absent '+x)});
+  // Associés multiples : salaire, parts, propositions, résultats, renégociation, séparation
+  socialNormalize().partners=socialNormalize().partners.filter(p=>p.legacyAsst);
+  let cand=partnerCandidates('manager')[0];mr=partnerHire(cand.id,'salaire',cand.salary+2000,0);
+  if(!mr.ok||!socialNormalize().partners.some(p=>p.spec==='manager'))throw new Error('embauche associé manager salaire incorrecte '+JSON.stringify(mr));
+  cand=partnerCandidates('finance')[0];mr=partnerHire(cand.id,'parts',Math.min(.35,cand.share+.08),0);
+  if(!mr.ok||!socialNormalize().partners.some(p=>p.spec==='finance'&&p.comp==='parts'))throw new Error('embauche associé finance parts incorrecte');
+  cand=partnerCandidates('contenu')[0];mr=partnerHire(cand.id,'salaire',100,0.999);
+  if(mr.ok)throw new Error('refus candidat associé non respecté');
+  let prop=socialNormalize().proposals[0];if(!prop)throw new Error('proposition associé absente');
+  mr=partnerProposalAct(prop.id,'valider',0);if(!mr.ok)throw new Error('proposition associé validée incorrecte '+JSON.stringify(mr));
+  const mp=socialNormalize().partners.find(p=>p.spec==='manager');partnerProposal(mp,true);prop=socialNormalize().proposals.find(x=>x.partnerId===mp.id);
+  mr=partnerProposalAct(prop.id,'valider',0.999);if(mr.ok||mp.results.erreurs<1)throw new Error('erreur associé non comptée');
+  mr=partnerRenegotiate(mp.id,'salaire',mp.salary+1500,0);if(!mr.ok)throw new Error('renégociation associé incorrecte');
+  const cashBeforePartner=S.cash;partnerMonthly(()=>{});if(!Number.isFinite(S.cash)||socialNormalize().partners.some(p=>!Number.isFinite(p.totalPaid)))throw new Error('mensuel associés NaN');
+  mh=vPartnerPanel();clean2('associés',mh);['Associés / bras droits','Qui fait quoi','Recruter un bras droit','Manager / talents','Finance / rachats'].forEach(x=>{if(!mh.includes(x))throw new Error('associés absent '+x)});
+  const fp=socialNormalize().partners.find(p=>p.spec==='finance');S.cash=900000;mr=partnerSeparate(fp.id,'rachat');
+  if(!mr.ok||socialNormalize().partners.some(p=>p.id===fp.id))throw new Error('rachat parts associé incorrect');
+  // Rachats : annonces, audit, négociation, personnel, filiale, fusion, restructuration, revente
+  acqSeedListings();const listings=rpNormalize().pmes.filter(p=>['active','vente'].includes(p.state));
+  ['res','gar','studio','vet','saas','clubsport','agmkt','agtal'].forEach(sec=>{if(!listings.some(p=>p.s===sec))throw new Error('annonce rachat absente '+sec)});
+  if(!listings.some(p=>p.rivalTarget))throw new Error('cible rivale rachetable absente');
+  let target=listings.find(p=>p.n==='Bistrot du Quai')||listings[0];S.cash=2000000;
+  mr=rpDueDiligence(target.id,2,0);if(!mr.ok||target.audit!==2||!target.known)throw new Error('audit rachat incorrect '+JSON.stringify(mr));
+  mr=acqNegotiate(target.id,Math.round(rpPmePrice(target)*.92),0);if(!mr.ok&&!mr.counter)throw new Error('négociation rachat incorrecte');
+  const offer1=target.counter?target.counter.amount:rpPmePrice(target);
+  mr=rpBuyPme(target.id,offer1,'cash',0,{});if(!mr.ok||!mr.co||mr.co.parentId)throw new Error('rachat personnel comptant incorrect '+JSON.stringify(mr));
+  const parent=mr.co;parent.treasury=2500000;
+  target=rpNormalize().pmes.find(p=>['active','vente'].includes(p.state)&&p.n==='Garage des Pins')||rpNormalize().pmes.find(p=>['active','vente'].includes(p.state));
+  rpDueDiligence(target.id,1,0);
+  mr=rpBuyPme(target.id,rpPmePrice(target),'pret',0,{buyerId:parent.id,structure:'filiale',rename:true,newName:'Garage Groupe Test'});
+  if(!mr.ok||mr.co.parentId!==parent.id||mr.co.n!=='Garage Groupe Test')throw new Error('rachat filiale par maison mère incorrect '+JSON.stringify(mr));
+  const subsidiary=mr.co;mr=acqRestructure(subsidiary.id,'synergies');if(!mr.ok)throw new Error('restructuration synergies incorrecte');
+  target=rpNormalize().pmes.find(p=>['active','vente'].includes(p.state)&&p.s==='studio')||rpNormalize().pmes.find(p=>['active','vente'].includes(p.state));
+  const staffBefore=parent.staff.length;
+  mr=rpBuyPme(target.id,rpPmePrice(target),'investisseurs',0,{buyerId:parent.id,structure:'fusion'});
+  if(!mr.ok||mr.structure!=='fusion'||parent.staff.length<=staffBefore)throw new Error('fusion par entreprise incorrecte '+JSON.stringify(mr));
+  mh=rpBizMarche();clean2('marché rachat groupe international',mh);
+  ['Marché / rachat d’entreprises','Arbre du groupe','Expansion internationale depuis la Suisse','Moi en personne','maison mère','Filiale séparée','Fusion complète','Audit profond'].forEach(x=>{if(!mh.includes(x))throw new Error('marché rachat absent '+x)});
+  mr=acqSellCompany(subsidiary.id,0.5);if(!mr.ok||S.cos.some(c=>c.id===subsidiary.id))throw new Error('revente filiale incorrecte');
+  acqMonthly(()=>{});if(S.cos.some(c=>!Number.isFinite(c.treasury)||!Number.isFinite(c.debt)))throw new Error('mensuel rachats NaN');
+  // International : verrouillage, remote, partenaire, bureau, envoi, marques, rachat local, mensuel
+  S.cash=3000000;parent.treasury=3000000;mgrNormalize().rep=82;skillGain('reseau',700,'test international');skillGain('marketing',500,'test international');
+  ['fr','de','uk','us','ae','cn'].forEach(id=>{if(!INTL_COUNTRIES[id])throw new Error('pays absent '+id)});
+  mr=intlAct('fr','remote',0);if(!mr.ok||intlNormalize().markets.fr.level<1)throw new Error('international remote incorrect '+JSON.stringify(mr));
+  mr=intlAct('de','partenaire',0);if(!mr.ok||intlNormalize().markets.de.presence!=='partenaire')throw new Error('international partenaire incorrect');
+  mr=intlAct('uk','bureau',0);if(!mr.ok||intlNormalize().markets.uk.presence!=='bureau')throw new Error('international bureau incorrect');
+  mr=intlAct('ae','envoyer',0);if(!mr.ok)throw new Error('international envoi associé/talent incorrect');
+  mr=intlAct('us','marque',0);if(!mr.ok)throw new Error('international marques incorrect');
+  mr=intlBuyLocal('cn');if(!mr.ok||!mr.pme||mr.pme.country!=='cn')throw new Error('rachat société locale Chine incorrect');
+  const intlTotal=intlMonthly(()=>{});if(!Number.isFinite(intlTotal))throw new Error('mensuel international NaN');
+  mh=vIntlPanel();clean2('international',mh);['France','Allemagne','Angleterre','États-Unis','Dubaï','Chine','Racheter une société locale'].forEach(x=>{if(!mh.includes(x))throw new Error('international absent '+x)});
+  // Contacts : scène mariage agent de joueurs, discuter/échanger, entretien, intro, faux contact, promesse
+  contactsNormalize().contactChoice={contact:{id:'contact_mariage_test',n:'Agent Mariage Test',role:'Agent de joueurs',door:'talents',level:1,trust:55,power:82,context:'à un mariage',country:'Suisse',since:S.m,lastM:S.m,intros:0,fake:false,note:'Peut faire entrer dans le milieu.'},expiresM:S.m+2,h:'Rencontre bien placée',p:'Scène mariage agent de joueurs'};
+  mr=contactExchange('discuter');if(!mr.ok||!contactsNormalize().contacts.some(c=>c.id==='contact_mariage_test'&&c.level>=2))throw new Error('contact mariage discuter incorrect');
+  mr=contactMaintain('contact_mariage_test','cafe',0);if(!mr.ok)throw new Error('entretien contact café incorrect');
+  const prospectsBefore=mgrNormalize().prospects.length;mr=contactIntro('contact_mariage_test',0);
+  if(!mr.ok||mgrNormalize().prospects.length<=prospectsBefore)throw new Error('introduction agent de joueurs incorrecte '+JSON.stringify(mr));
+  contactsNormalize().contacts.unshift({id:'contact_fake_test',n:'Faux Contact Test',role:'Investisseur',door:'investisseurs',level:3,trust:80,power:70,context:'en soirée',country:'Suisse',since:S.m,lastM:S.m,intros:0,fake:true,note:'Douteux'});
+  mr=contactIntro('contact_fake_test',0);if(mr.ok||!/Faux contact/.test(mr.text))throw new Error('faux contact non détecté');
+  const promiseContact=contactsNormalize().contacts.find(c=>c.id==='contact_mariage_test');promiseContact.promiseM=S.m-1;const trustBeforePromise=promiseContact.trust;
+  contactsMonthly(()=>{});if(!(promiseContact.trust<trustBeforePromise))throw new Error('promesse contact brisée sans conséquence');
+  mh=vContactsPanel();clean2('contacts réseau',mh);['Contacts / réseau','portes ouvertes','Demander une intro','Agent Mariage Test'].forEach(x=>{if(!mh.includes(x))throw new Error('contacts absent '+x)});
+  S.fq='mariage agent joueurs contact';mh=vFind();clean2('recherche contacts',mh);
+  S.fq='racheter entreprise filiale dubai';mh=vFind();clean2('recherche rachat international',mh);
+  if(!mh.includes('Rachat entreprise'))throw new Error('recherche rachat international absente');
+  // Mensuel social complet sans NaN
+  for(let i=0;i<12;i++){S.m++;socialMonthly(()=>{});normalizeState()}
+  if(!Number.isFinite(S.cash)||!Number.isFinite(nw())||S.cos.some(c=>!Number.isFinite(c.treasury)))throw new Error('mensuel social long NaN');
   // Long terme : 36 mois manager + vie sans NaN
   for(let i=0;i<36;i++){S.m++;mgrMonthly(()=>{},{});vieMonthly(()=>{},{});normalizeState()}
   mh=rpBizManager();clean2('manager long terme',mh);mh=vVieReelle();clean2('vie long terme',mh);
   if(!Number.isFinite(nw())||!Number.isFinite(S.cash)||!Number.isFinite(mgrCo()?mgrCo().treasury:0))throw new Error('état long terme NaN');
 }`, ctx);
 
-console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs et business demandés');
+console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs, business demandés, rivalité/PNJ/compétences, associés bras droits, rachats/groupe/filiale/fusion, expansion internationale et contacts/mariage agent de joueurs');
