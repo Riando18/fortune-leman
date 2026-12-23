@@ -877,7 +877,162 @@ vm.runInContext(`
   pr=orgPostAct(bizCo,postsTest[2].id,'licencier',0);if(!pr.ok||postsTest[2].holder)throw new Error('licenciement poste absent');
   eh=bossFinancePanel(bizCo);clean3('postes patron panel',eh);if(!eh.includes('Postes entreprise occupés par PNJ')||!eh.includes('Annonce payante'))throw new Error('panneau postes patron absent');
 
+
+  // Relations internes, absences apprentis, intérim, cahiers des charges, CV/annonces/entretien
+  S.job={f:'log',lvl:2,emp:'Culligan',sal:5000,since:S.m-18,sal13:true,holidays:25,grade:1,contract:'CDI',boss:'neutre',bossName:'Chef Test',colleagues:['Léa','Noah'],perf:70,loyalty:65,fit:65,eval:70};normalizeState();
+  let wr=relAct('aider');if(!wr.ok||relScore()<=50)throw new Error('relations aider absent');
+  S.m++;wr=relAct('mentor');if(!wr.ok||!relState().mentor)throw new Error('mentor relations absent');
+  const relGood=relModifier();relState().conflict=85;relState().colleagues=20;relState().manager=20;relState().trust=20;relState().reputation=20;
+  if(!relBlocked()||relModifier()>=relGood)throw new Error('relations blocage promotion absent');
+  wr=empCareerAction('grade',0);if(wr.ok||wr.kind!=='blocked')throw new Error('promotion bloquée relations absente');
+  relState().conflict=10;relState().colleagues=85;relState().manager=85;relState().trust=85;relState().reputation=85;S.m++;
+  eh=relationsPanel();clean3('relations panel',eh);if(!eh.includes('Relations internes')||!eh.includes('recommandations'))throw new Error('panneau relations absent');
+  // apprenti patron absences avertissement/plan/rupture + aide
+  if(!bizCo.app.length)rpAddApprentice(bizCo,'CFC');
+  const absApp=bizCo.app[0];absApp.absUnjust=0;absApp.warn=0;absApp.planUntil=0;absApp.motivation=35;absApp.school=40;
+  apprenticeAbsenceMonthly(bizCo,absApp,()=>{},0,4);if(absApp.warn<1)throw new Error('avertissement apprenti absences absent');
+  apprenticeAbsenceMonthly(bizCo,absApp,()=>{},0,3);if(absApp.warn<2||!absApp.planUntil)throw new Error('plan amélioration apprenti absent');
+  wr=apprenticeAbsenceAct(bizCo.id,absApp.id,'aider');if(!wr.ok)throw new Error('aide apprenti absent');
+  eh=apprenticeAbsencePanel(bizCo);clean3('apprenti absences panel',eh);if(!eh.includes('absences cours')||!eh.includes('Virer'))throw new Error('panneau absences apprenti absent');
+  const ruptureApp={id:'app_rupture_test',pn:'Rupture Test',t:'CFC',n:'Logisticien',left:20,total:36,skill:40,school:35,motivation:25,absUnjust:11,warn:2,planUntil:0,age:17,sector:'logistique'};bizCo.app.push(ruptureApp);
+  apprenticeAbsenceMonthly(bizCo,ruptureApp,()=>{},0,1);if(bizCo.app.includes(ruptureApp))throw new Error('rupture apprenti absences absente');
+  // joueur apprenti absences/plan
+  S.job=null;S.study={k:'cfc',f:'log',emp:'Culligan',y:1,n:3,left:10,fails:0,startM:S.m,abs:0,absJust:0,absUnjust:0,warn:0,skip:2};normalizeState();
+  warnAbs(()=>{},'absences test');if(!S.study||S.study.warn!==1||!S.study.planUntil)throw new Error('joueur apprenti avertissement/plan absent');
+  wr=playerApprenticeAbsenceAct('presence');if(!wr.ok||S.study.skip!==0)throw new Error('joueur apprenti présence absent');
+  eh=playerApprenticeAbsencePanel();clean3('joueur apprenti absences',eh);if(!eh.includes('plan d’amélioration'))throw new Error('panneau joueur apprenti absences absent');
+  S.study=null;
+  // intérim inscription/offres/paie/conversion
+  S.acct='test';S.cash=50000;S.xp=36;S.dip.cfc='log';wr=interimRegister('Adecco');if(!wr.ok)throw new Error('inscription intérim absente');
+  const intOffers=interimOffers(true);if(!intOffers.length||!intOffers.some(o=>o.sal>o.base&&o.hourly>0))throw new Error('offres intérim mieux payées absentes');
+  wr=interimAccept(intOffers[0].id);if(!wr.ok||!S.job||!S.job.interim||!S.job.tmp)throw new Error('mission intérim acceptée absente');
+  eh=interimPanel();clean3('intérim panel',eh);if(!eh.includes('Intérim')||!eh.includes('mieux payées'))throw new Error('panneau intérim absent');
+  S.job.tmp=1;S.job.perf=90;workState().interim.reputation=90;let convMade=false;for(let i=0;i<20&&!convMade;i++){workMonthly(()=>{},{});convMade=!!workState().interim.conversion}
+  if(!convMade)throw new Error('conversion CDI intérim absente');
+  wr=interimConvert('accepter',0);if(!wr.ok||!S.job||S.job.contract!=='CDI'||S.job.interim)throw new Error('conversion CDI acceptée absente');
+  // cahiers des charges joueur/patron/PDF/avenant/surcharge
+  S.job={f:'log',lvl:3,emp:'Culligan',sal:6500,since:S.m-36,sal13:true,holidays:25,grade:3,contract:'CDI',bossName:'Manager Test',perf:75,loyalty:70,fit:70,eval:75};normalizeState();
+  const specDoc=specPlayerRefresh(true);if(!specDoc||!specText(specDoc).includes('Limites de pouvoir')||!specText(specDoc).includes('Backup'))throw new Error('cahier des charges joueur absent');
+  wr=specAct('playerpdf');if(!wr.ok||!creditNormalize().outlook.attachments.some(a=>a.name.includes('cahier')))throw new Error('PDF cahier des charges absent');
+  wr=specAct('overload');if(!wr.ok||workState().spec.overload<=0)throw new Error('surcharge cahier absent');
+  wr=specAct('change',.9);if(!wr.ok||!workState().spec.pending)throw new Error('avenant cahier absent');
+  wr=specAct('accept',0);if(!wr.ok||workState().spec.pending)throw new Error('signature avenant absente');
+  eh=specPlayerPanel();clean3('cahier joueur panel',eh);if(!eh.includes('Cahier des charges')||!eh.includes('Évaluation'))throw new Error('panneau cahier joueur absent');
+  const bossDocs=specBossDocs(bizCo);if(!bossDocs.length||!bossDocs.some(d=>d.kind==='apprenti'||d.kind==='manager'||d.kind==='directeur'))throw new Error('cahiers patron absents');
+  wr=specAct('boss:'+bizCo.id+':'+bossDocs[0].id+':pdf');if(!wr.ok)throw new Error('PDF cahier patron absent');
+  eh=specBossPanel(bizCo);clean3('cahier patron panel',eh);if(!eh.includes('Cahiers des charges collaborateurs'))throw new Error('panneau cahier patron absent');
+  // CV vivant, annonce, sans CFC, entretien exigences salariales
+  S.cv={sk:[0,1,4],m:S.m};cvSyncExperience();eh=vCV();clean3('cv vivant',eh);
+  if(!eh.includes('CV vivant')||!eh.includes('Expériences sur le CV')||!eh.includes('Culligan')||!eh.includes('PDF CV Outlook'))throw new Error('CV vivant absent');
+  wr=cvPdf('cv');if(!wr.ok||!creditNormalize().outlook.attachments.some(a=>a.name==='cv.pdf'))throw new Error('PDF CV absent');
+  wr=cvPdf('lettre');if(!wr.ok||!creditNormalize().outlook.attachments.some(a=>a.name.includes('lettre')))throw new Error('PDF lettre absent');
+  genOffers();const adOffer=S.offers.find(o=>o.lvl>=2)||S.offers[0];const ad=jobAdDetails(adOffer);eh=offDet(adOffer);clean3('annonce détaillée',eh);
+  if(!eh.includes('Annonce en ligne')||!eh.includes('salaire indicatif')||!eh.includes('taux')||!eh.includes('13e')||!eh.includes('exigence salariale'))throw new Error('annonce détaillée absente');
+  const noCfcOffer={f:'log',lvl:2,emp:'Culligan',ef:1,rx:0,sal13:true,holidays:25};delete S.dip.cfc;S.xp=36;workState().interim.missions=3;workState().interim.reputation=85;
+  const qualNoCfc=cvQualification(noCfcOffer);if(qualNoCfc.blocked||!(chance(noCfcOffer)>0)||!/Sans CFC/.test(qualNoCfc.text))throw new Error('sans CFC expérience/intérim devrait pouvoir postuler');
+  S.dip.cfc='log';
+  const salOffer={f:'log',lvl:3,emp:'Culligan',ef:1,rx:0,sal:6500,sal13:true,holidays:25,hr:'RH Test',t:'Gestionnaire de stock',p:.8};salOffer.ad=jobAdDetails(salOffer);
+  S.mail.addr='test@bluewin.ch';S.mail.list.unshift({id:999001,m:S.m,k:'itv',from:'RH Test, Culligan',subject:'Entretien',body:'Entretien',o:salOffer,read:true});
+  S.itv={id:999001,step:3,score:6,qs:[0,1,2],ord:[[0,1,2],[0,1,2],[0,1,2]],salaryStep:true};
+  eh=salaryDemandPanel(S.mail.list[0]);clean3('exigences salariales panel',eh);if(!eh.includes('prétentions salariales')||!eh.includes('Très haut'))throw new Error('panneau exigences salariales absent');
+  wr=salaryDemandAct('marche',0);if(!wr.ok||!['accepte','negocie'].includes(wr.outcome)||!S.mail.list.some(x=>x.k==='offer'))throw new Error('exigence salariale marché absente '+JSON.stringify(wr));
+  const salOffer2={...salOffer,sal:5000,ad:null};salOffer2.ad=jobAdDetails(salOffer2);S.mail.list.unshift({id:999002,m:S.m,k:'itv',from:'RH Test, Culligan',subject:'Entretien 2',body:'Entretien',o:salOffer2,read:true});
+  S.itv={id:999002,step:3,score:0,qs:[0,1,2],ord:[[0,1,2],[0,1,2],[0,1,2]],salaryStep:true};
+  wr=salaryDemandAct('tres_haut',.99);if(!wr.ok||wr.outcome!=='refuse')throw new Error('exigence trop haute devrait perdre poste '+JSON.stringify(wr));
+  S.fq='relations internes apprenti absences interim cahier des charges cv annonce entretien exigences salariales';eh=vFind();clean3('recherche vague travail',eh);
+  if(!eh.includes('Relations internes')||!eh.includes('Intérim')||!eh.includes('Cahiers des charges')||!eh.includes('CV vivant'))throw new Error('recherche vague travail absente');
+  for(let i=0;i<24;i++){S.m++;workMonthly(()=>{},{});normalizeState()}
+  if(!Number.isFinite(S.cash)||!Number.isFinite(relScore())||workState().cv.exp.some(e=>!Number.isFinite(e.since)))throw new Error('longue durée vague travail NaN');
+
   // Menu principal simple : Talents secondaire seulement
+  const makeCo=(sec)=>{const co={id:rpId('co'),n:'Entreprise Test',s:sec||'log',city:'Lausanne',emp:6,app:[{id:'app_test_1',n:'Apprenti Test',pn:'Apprenti Test',t:'CFC',kind:'CFC',sal:950,sector:'logistique',former:'Formateur Test'}],mach:1,rep:.8,avg:3000,caAvg:60000,age:60,treasury:120000,debt:0,legal:'sarl',capital:50000,status:'active',staff:[{id:'emp_test_1',n:'Léa Logistique',role:'logistique',sal:5200,skill:70,morale:72,loyalty:65,since:0},{id:'emp_test_2',n:'Marc Manager',role:'manager',sal:8200,skill:78,morale:70,loyalty:68,since:0},{id:'emp_test_3',n:'Rita RH',role:'rh',sal:6800,skill:74,morale:75,loyalty:72,since:0},{id:'emp_test_4',n:'Paul Production',role:'production',sal:5000,skill:64,morale:66,loyalty:60,since:0}]};rpCompanyNormalize(co,0);orgNormalize(co);return co};
+  // Recrutement deux camps : patron/RH/manager voit annonce, CV, tri, entretien, négociation, refus, budget
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.m=180;S.cash=80000;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();S.cos=[makeCo('log')];const rco=S.cos[0];rco.treasury=250000;orgNormalize(rco);rco.org.budgets.salaire=60000;
+  orgStartRecruit(rco,'logistique','logistique','jobup');const rvac=rco.org.vacancies[0];rvac.left=0;
+  const rad=recruitAd(rco,rvac),rcands=recruitCandidates(rco,rvac);
+  if(!rad.missions||!rad.profile||!/CFC|AFP/.test(rad.diploma)||!rad.canton||!(rad.budget>0)||!rcands[0].cv||!(rcands[0].ask>0))throw new Error('recrutement patron annonce/CV absent');
+  clean3(recruitBossPanel(rco),'recrutement patron');
+  if(!/annonces, CV candidats, exigences salariales/.test(recruitBossPanel(rco)))throw new Error('panneau recrutement patron absent');
+  recruitAct('sort','salaire','','');if(recruitCandidates(rco,rvac)[0].ask>recruitCandidates(rco,rvac).at(-1).ask)throw new Error('tri candidats salaire incorrect');
+  const rc1=rcands[0];if(!recruitAct('boss',rvac.id,rc1.id,'entretien',.2).ok||!rc1.interview)throw new Error('entretien candidat patron absent');
+  const rneg=recruitAct('boss',rvac.id,rc1.id,'negocier',.1);if(!rneg.ok)throw new Error('négociation candidat patron absente');
+  const rbefore=rco.staff.length,rhire=recruitAct('boss',rvac.id,rc1.id,'accepter',.2);if(!rhire.ok||rco.staff.length!==rbefore+1)throw new Error('embauche patron budget absente '+JSON.stringify(rhire));
+  // côté employé manager/RH
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.m=180;S.cash=80000;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();S.job={emp:'Culligan',f:'log',sal:7600,sal13:true,grade:5,lvl:5,since:S.m-36,title:'Manager logistique'};empNormalize();leadNormalize(S.job);
+  const evpanel=recruitEmployeePanel();clean3(evpanel,'recrutement manager employé');
+  if(!/Recrutement comme RH \\/ manager \\/ directeur/.test(evpanel)||!/CV candidat/.test(evpanel))throw new Error('recrutement manager employé absent');
+  const evc=recruitEmployeeVac(false),ec=recruitCandidates(null,evc)[0],eteam=S.job.lead.team.length;
+  recruitAct('emp',evc.id,ec.id,'entretien',.2);const ehire=recruitAct('emp',evc.id,ec.id,'accepter',.2);
+  if(!ehire.ok||S.job.lead.team.length!==eteam+1)throw new Error('embauche manager employé absente '+JSON.stringify(ehire));
+  const ec2=recruitCandidates(null,evc)[0];if(ec2&&!recruitAct('emp',evc.id,ec2.id,'refuser',.2).ok)throw new Error('refus candidat manager absent');
+  // Entreprise en difficulté côté patron : retards, plaintes, redressement, injection, faillite
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.m=180;S.cash=80000;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();S.cash=60000;S.cos=[makeCo('log')];const dco=S.cos[0];dco.treasury=-8000;dco.avg=-5000;dco.caAvg=20000;orgNormalize(dco);distressCoNormalize(dco).level=70;
+  const dlogs=[];distressMonthly((t)=>dlogs.push(t),.9);const dd=distressCoNormalize(dco);
+  if(!(dd.lateSalaries>0)||!(dd.arrears>0)||!(dd.complaints>0))throw new Error('difficulté patron retards/plaintes absents '+JSON.stringify(dd));
+  clean3(distressBossPanel(dco),'difficulté patron');
+  if(!distressAct('boss','freeze').ok||!distressCoNormalize(dco).freeze)throw new Error('gel budgets difficulté absent');
+  if(!distressAct('boss','plan').ok||!distressCoNormalize(dco).plan)throw new Error('plan redressement absent');
+  if(!distressAct('boss','inject').ok||dco.treasury<0)throw new Error('injection difficulté absente');
+  dco.treasury=-200000;distressCoNormalize(dco).level=100;distressMonthly(()=>{},.5);
+  if(dco.status!=='faillite'||dco.staff.length)throw new Error('faillite entreprise absente');
+  // Côté employé : salaire non payé, plainte, ORP
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.m=180;S.cash=80000;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();S.cash=5000;S.job={emp:'Petite PME',f:'log',sal:4500,sal13:true,grade:2,lvl:2,since:S.m-12};empNormalize();workState().distress.level=80;
+  distressMonthly(()=>{},.01);const ed=workState().distress;
+  if(!ed.pending||!(ed.pending.amount>0))throw new Error('salaire employé non payé absent');
+  clean3(distressEmployeePanel(),'difficulté employé');
+  const cashBeforeDistress=S.cash;if(!distressAct('emp','complain',.1).ok||ed.pending||S.cash<=cashBeforeDistress)throw new Error('plainte salaire employé absente');
+  ed.pending={amount:3800,emp:'Petite PME',since:S.m};if(!distressAct('emp','orp',.2).ok||S.job)throw new Error('ORP salaire non payé absent');
+  // Responsabilités par poste : paie, correction, qualité, backup, avertissement/licenciement répété
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.m=180;S.cash=80000;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();S.cash=20000;S.job={emp:'Culligan',f:'com',sal:6200,sal13:true,grade:3,lvl:3,since:S.m-24,title:'Responsable paie et salaires'};empNormalize();
+  if(respRole().id!=='paie')throw new Error('rôle paie non détecté '+JSON.stringify(respRole()));
+  clean3(respPanel(),'responsabilités paie');
+  if(!/personne qui verse les salaires/.test(respPanel()))throw new Error('responsabilité paie texte absent');
+  const rerr=respError('paie',.95);if(!rerr.ok||!workState().resp.pending||workState().resp.warnings<1)throw new Error('erreur paie avertissement absent');
+  if(!respAct('corriger',.2).ok||workState().resp.pending)throw new Error('correction erreur paie absente');
+  const q0=workState().resp.quality;respAct('qualite');respAct('backup');respAct('formation');
+  if(workState().resp.quality<=q0||!workState().resp.backup||workState().resp.training<1)throw new Error('qualité/backup/formation responsabilité absents');
+  workState().resp.warnings=3;respMonthly(()=>{},.99);if(S.job)throw new Error('licenciement erreurs répétées absent');
+  const srch2=IDX.filter(x=>/recrutement|faillite|paie|marche emploi|signature contrat/i.test(x[0]+' '+x[1]));
+  if(srch2.length<3)throw new Error('recherche recrutement/difficulté/responsabilité absente');
+  const extraRoles=['qualite_renforcee','securite_travail','juridique','acheteur_strategique','production_atelier','maintenance','stock_inventaire','transport','sav_garanties','data_reporting','projets','communication_interne','rse_environnement','controle_interne_audit','adjoint_backup'];
+  extraRoles.forEach(id=>{const r=orgRoles().find(x=>x[0]===id);if(!r||!(r[2]>0)||!orgRoleDetail(r).actions||!orgRoleDetail(r).errors||!orgRoleDetail(r).path)throw new Error('poste supplémentaire absent '+id)});
+  clean3(orgRolePanel(),'postes supplémentaires');
+  if(!/Sécurité au travail/.test(orgRolePanel())||!/Contrôle interne \\/ audit/.test(orgRolePanel()))throw new Error('panneau postes supplémentaires absent');
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.m=180;S.cash=80000;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();S.job={emp:'Grande entreprise suisse',f:'log',sal:7000,sal13:true,grade:4,lvl:4,since:S.m-48,title:'Manager'};empNormalize();
+  const roleApply=orgRoleApply('securite_travail',.01);if(!roleApply.ok||jobTitle(S.job)!=='Sécurité au travail')throw new Error('incarner sécurité travail absent '+JSON.stringify(roleApply));
+  clean3(roleTaskPanel(),'tâches sécurité');
+  if(!roleTaskAct('faire',.5).ok||!roleTaskAct('controle',.5).ok)throw new Error('actions concrètes poste absent');
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.m=180;S.cash=80000;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();S.cos=[makeCo('log')];const xco=S.cos[0];xco.treasury=300000;orgNormalize(xco);const xposts=orgPostsEnsure(xco);
+  extraRoles.forEach(id=>{if(!xposts.some(p=>p.roleId===id))throw new Error('poste PNJ supplémentaire absent '+id)});
+  const xpost=xposts.find(p=>p.roleId==='data_reporting');const xhire=orgPostAct(xco,xpost.id,'annonce',.2);
+  if(!xhire.ok||!xpost.holder)throw new Error('recruter PNJ data absent '+JSON.stringify(xhire));
+  if(!orgPostAct(xco,xpost.id,'remplacer',.3).ok)throw new Error('remplacer PNJ data absent');
+  // Marché emploi vivant + signature contrat/cahier des charges
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.m=180;S.cash=80000;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();S.job={emp:'Culligan',f:'log',sal:4500,sal13:true,grade:2,lvl:2,since:S.m-12,title:'Magasinier'};empNormalize();
+  const moffers=marketGen(true);
+  if(moffers.length<10||new Set(moffers.map(o=>o.emp)).size<6||new Set(moffers.map(o=>o.canton)).size<3)throw new Error('marché emploi entreprises/cantons insuffisants');
+  if(!moffers.some(o=>o.interim)||!moffers.some(o=>/sans CFC possible/.test(o.diploma))||!moffers.some(o=>o.grade>=3))throw new Error('marché emploi intérim/CFC/niveaux absent');
+  clean3(marketPanel(),'marché emploi');
+  if(!/Marché de l’emploi vivant/.test(marketPanel())||!/contre-offre/.test(marketPanel()))throw new Error('panneau marché emploi absent');
+  const mo=moffers.find(o=>o.grade<=3)||moffers[0];const mres=marketAct('apply:'+mo.id,.55);
+  if(!marketNormalize().counter)throw new Error('contre-offre employeur actuel absente '+JSON.stringify(mres));
+  if(!marketAct('counter-accept').ok||S.job.sal<=4500)throw new Error('acceptation contre-offre absente');
+  const mo2=marketGen(true).find(o=>o.grade<=3)||marketGen(false)[0];const mres2=marketAct('poach:'+mo2.id,.2);
+  if(!mres2.ok||S.job.emp!==mo2.emp)throw new Error('débauchage/changement entreprise absent '+JSON.stringify(mres2));
+  if(!contractNormalize().pending)throw new Error('contrat à signer après débauchage absent');
+  clean3(contractPanel(),'contrat signature');
+  if(!/Signer contrat \\+ cahier des charges/.test(contractPanel())||!/période d’essai/.test(contractPanel()))throw new Error('panneau signature contrat absent');
+  const salBefore=contractNormalize().pending.sal;contractAct('negotiate',.1);
+  if(contractNormalize().pending.sal<=salBefore)throw new Error('négociation avant signature absente');
+  if(!contractAct('sign',.2).ok||contractNormalize().pending||contractNormalize().signed<1)throw new Error('signature contrat/cahier absente');
+  contractMake({emp:'Migros',title:'Gestionnaire de stock',sal:5600,sal13:true,place:'Lausanne',canton:'VD',prevJob:JSON.parse(JSON.stringify(S.job))});
+  if(!contractAct('refuse',.2).ok||contractNormalize().pending)throw new Error('refus signature contrat absent');
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.m=180;S.cash=80000;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();S.cos=[makeCo('log')];const cco=S.cos[0];orgNormalize(cco);
+  clean3(contractBossPanel(cco),'contrats patron');
+  const cemp=cco.staff[0];if(!contractBossAct(cemp.id,.2).ok||!cemp.contractSigned||!cemp.specSigned)throw new Error('faire signer employé absent');
+  if(cco.app[0]&&!contractBossAct('app:'+cco.app[0].id,.2).ok)throw new Error('faire signer apprenti absent');
+  clean3(balancePanel(),'objectifs progression');
+  if(!/court, moyen, long terme/.test(balancePanel()))throw new Error('objectifs balance absents');
   if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal incorrect '+NAV.map(x=>x[1]).join('|'));
   if(NAV.some(x=>/talent/i.test(x[1])))throw new Error('Talents ne doit pas être menu principal');
   S.job={f:'log',lvl:2,emp:'Culligan',sal:6500,since:S.m-24,sal13:true,holidays:25,grade:2,contract:'CDI'};normalizeState();eh=empCareerPanel();clean3('carrière manager optionnel',eh);if(!eh.includes('Carrière manager de talents (optionnel, secondaire)'))throw new Error('voie manager secondaire carrière absente');
@@ -885,4 +1040,4 @@ vm.runInContext(`
 `, ctx);
 
 
-console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs, business demandés, rivalité/PNJ/compétences, associés bras droits, rachats/groupe/filiale/fusion, expansion internationale, contacts/mariage agent de joueurs, employé toute sa vie et demandes des employés côté patron, organisation/secteurs/dépôts/apprentis/managers/recrutement/capacité, manager salarié multi-sites, homme/femme, TWINT/Revolut/PayPal, TVA/fournisseurs/retours/La Poste, commandes en ligne, prêts/leasing/fiches/notes de frais/budgets annuels/Outlook CC signatures PDF/bulletins livraison/apprentis qualifiés/argent sale scam prête-nom black/défiscalisation/actifs valeur/essence voiture/postes bureaux grande entreprise CEO CFO COO RH IT logistique, finition tutoriel/difficultés/scénarios/journal/téléphone/carte/accessibilité');
+console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs, business demandés, rivalité/PNJ/compétences, associés bras droits, rachats/groupe/filiale/fusion, expansion internationale, contacts/mariage agent de joueurs, employé toute sa vie et demandes des employés côté patron, organisation/secteurs/dépôts/apprentis/managers/recrutement/capacité, manager salarié multi-sites, homme/femme, TWINT/Revolut/PayPal, TVA/fournisseurs/retours/La Poste, commandes en ligne, prêts/leasing/fiches/notes de frais/budgets annuels/Outlook CC signatures PDF/bulletins livraison/apprentis qualifiés/argent sale scam prête-nom black/défiscalisation/actifs valeur/essence voiture/postes bureaux grande entreprise CEO CFO COO RH IT logistique, relations internes promotion, apprentis absences avertissements plan rupture, intérim agences missions mieux payées conversion CDI, cahiers des charges PDF avenant surcharge, CV vivant annonces entretien exigences salariales, recrutement deux camps CV candidats budget, entreprise en difficulté faillite salaires retardés ORP, responsabilités poste paie stock RH finance logistique manager, postes supplémentaires qualité sécurité juridique acheteur stratégique production maintenance stock transport SAV data projets communication RSE audit adjoint incarnables recrutables, marché emploi vivant entreprises offres contre-offre débauchage, signature contrat cahier des charges avenant refus négociation, polish PC hiérarchie cartes accessibilité responsive objectifs court moyen long, finition tutoriel/difficultés/scénarios/journal/téléphone/carte/accessibilité');
