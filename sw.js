@@ -1,4 +1,4 @@
-const C = 'fortune-leman-v11';
+const C = 'fortune-leman-v13';
 const CORE = ['./', 'index.html', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => {
   self.skipWaiting();
