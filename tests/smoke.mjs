@@ -1040,4 +1040,46 @@ vm.runInContext(`
 `, ctx);
 
 
-console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs, business demandés, rivalité/PNJ/compétences, associés bras droits, rachats/groupe/filiale/fusion, expansion internationale, contacts/mariage agent de joueurs, employé toute sa vie et demandes des employés côté patron, organisation/secteurs/dépôts/apprentis/managers/recrutement/capacité, manager salarié multi-sites, homme/femme, TWINT/Revolut/PayPal, TVA/fournisseurs/retours/La Poste, commandes en ligne, prêts/leasing/fiches/notes de frais/budgets annuels/Outlook CC signatures PDF/bulletins livraison/apprentis qualifiés/argent sale scam prête-nom black/défiscalisation/actifs valeur/essence voiture/postes bureaux grande entreprise CEO CFO COO RH IT logistique, relations internes promotion, apprentis absences avertissements plan rupture, intérim agences missions mieux payées conversion CDI, cahiers des charges PDF avenant surcharge, CV vivant annonces entretien exigences salariales, recrutement deux camps CV candidats budget, entreprise en difficulté faillite salaires retardés ORP, responsabilités poste paie stock RH finance logistique manager, postes supplémentaires qualité sécurité juridique acheteur stratégique production maintenance stock transport SAV data projets communication RSE audit adjoint incarnables recrutables, marché emploi vivant entreprises offres contre-offre débauchage, signature contrat cahier des charges avenant refus négociation, polish PC hiérarchie cartes accessibilité responsive objectifs court moyen long, finition tutoriel/difficultés/scénarios/journal/téléphone/carte/accessibilité');
+
+// Sauvegardes multiples nommées, code personnel, sons, événements rares, tutoriel vivant
+vm.runInContext(`
+  S=fresh();S.canton='VD';S.sex='m';S.name='RiandoTest';S.dream='million';S.m=36;S.cash=12345;S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();
+  for(let n=1;n<=6;n++)localStorage.removeItem('fortune-leman-slot-'+n);
+  document.getElementById('slot-name-1').value='Partie sérieuse test';
+  act('slotsave','1');
+  if(!slot(1)||slot(1).name!=='Partie sérieuse test'||!valid(slot(1).state))throw new Error('emplacement nommé absent');
+  act('slotdup','1');
+  if(!slot(2)||!/copie/.test(slot(2).name))throw new Error('duplication emplacement absente');
+  const panel=saveSlotsPanel()+saveCodePanel()+soundPanel();
+  if(!panel.includes('Sauvegardes multiples')||!panel.includes('Code de sauvegarde personnel')||!panel.includes('Mute'))throw new Error('panneaux sauvegarde/sons absents');
+  if(/undefined|NaN/.test(panel))throw new Error('undefined/NaN panneaux sauvegarde');
+  const code=enc(S);const restored=dec(code);
+  if(!valid(restored)||restored.name!=='RiandoTest')throw new Error('code personnel export/import absent');
+  document.getElementById('code').value=code;S.cash=1;act('coderest');
+  if(S.cash!==12345)throw new Error('restauration code personnel absente');
+  act('slotdel','2');
+  if(!slot(2))throw new Error('suppression sans confirmation');
+  act('slotdel','2');
+  if(slot(2))throw new Error('suppression confirmée absente');
+  act('snd','off');if(snd)throw new Error('mute absent');
+  act('sndtest','mail');if(!snd)throw new Error('test son réactivation absent');
+  const cashBeforeRare=S.cash;const evRare=rareEvent(true,0);
+  if(!evRare||evRare.id!=='heritage'||S.cash<=cashBeforeRare||finNormalize().rareN<1)throw new Error('événement rare héritage absent');
+  if(rareEvent(false,0)!==null)throw new Error('événement rare non plafonné');
+  const tutLiveHtml=tutLivePanel()+funBalancePanel()+finPanel();
+  if(!tutLiveHtml.includes('Tutoriel vivant')||!tutLiveHtml.includes('Fun et équilibrage'))throw new Error('tutoriel vivant/équilibrage absent');
+  if(/undefined|NaN/.test(tutLiveHtml))throw new Error('undefined/NaN tutoriel vivant');
+  // Ancienne sauvegarde sans finish/rare : migration douce
+  const oldSave=JSON.parse(JSON.stringify(S));delete oldSave.finish;S=Object.assign(fresh(),oldSave);normalizeState();
+  if(!S.finish||finNormalize().rareN!==0)throw new Error('migration ancienne sauvegarde finish absente');
+  // Longue durée 16 -> 65 ans sans NaN dans les panneaux clés
+  S=fresh();S.canton='VD';S.sex='f';S.name='LongueVie';S.dream='million';S.acct=true;S.mail.addr='test@example.ch';menu=false;normalizeState();
+  for(let i=0;i<700&&!S.final;i++){S.sit=null;S.mom=[];S.abs2=null;act('next')}
+  if(age()<64)throw new Error('longue durée âge incorrect '+age());
+  const longPanels=finPanel()+saveSlotsPanel()+tutLivePanel();
+  if(/undefined|NaN/.test(longPanels))throw new Error('undefined/NaN longue durée');
+  if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal modifié');
+`, ctx);
+
+
+console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs, business demandés, rivalité/PNJ/compétences, associés bras droits, rachats/groupe/filiale/fusion, expansion internationale, contacts/mariage agent de joueurs, employé toute sa vie et demandes des employés côté patron, organisation/secteurs/dépôts/apprentis/managers/recrutement/capacité, manager salarié multi-sites, homme/femme, TWINT/Revolut/PayPal, TVA/fournisseurs/retours/La Poste, commandes en ligne, prêts/leasing/fiches/notes de frais/budgets annuels/Outlook CC signatures PDF/bulletins livraison/apprentis qualifiés/argent sale scam prête-nom black/défiscalisation/actifs valeur/essence voiture/postes bureaux grande entreprise CEO CFO COO RH IT logistique, relations internes promotion, apprentis absences avertissements plan rupture, intérim agences missions mieux payées conversion CDI, cahiers des charges PDF avenant surcharge, CV vivant annonces entretien exigences salariales, recrutement deux camps CV candidats budget, entreprise en difficulté faillite salaires retardés ORP, responsabilités poste paie stock RH finance logistique manager, postes supplémentaires qualité sécurité juridique acheteur stratégique production maintenance stock transport SAV data projets communication RSE audit adjoint incarnables recrutables, marché emploi vivant entreprises offres contre-offre débauchage, signature contrat cahier des charges avenant refus négociation, polish PC hiérarchie cartes accessibilité responsive objectifs court moyen long, finition tutoriel/difficultés/scénarios/journal/téléphone/carte/accessibilité, sauvegardes multiples nommées dupliquer supprimer confirmation, code personnel export import, sons discrets mute mail salaire promotion alerte réussite, événements rares plafonnés héritage rencontre scandale opportunité contrôle, tutoriel vivant sans bloquer, équilibrage fun encore un mois, polish PC responsive, longue durée 16-65 sans undefined NaN');
