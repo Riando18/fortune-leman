@@ -168,8 +168,8 @@ vm.runInContext(`
   if(S.cos.length!==3||ri.legal!=='ri'||sarl.legal!=='sarl'||sa.legal!=='sa'||!sarl.ide.startsWith('CHE-'))throw new Error('formes juridiques absentes');
   sarl.treasury=90000;const cashBefore=S.cash,div=rpDividend(sarl,10000);
   if(!div.ok||sarl.treasury!==80000||S.cash!==cashBefore+8500)throw new Error('trésorerie/dividende incorrects');
-  const staffBefore=sarl.staff.length,saStaff=sa.staff.length,h=rpHire(sarl,'rh');
-  if(!h.ok||sarl.staff.length!==staffBefore+1||sa.staff.length!==saStaff||sarl.staff.some(e=>sa.staff.includes(e)))throw new Error('personnels non séparés');
+  const staffBeforeOrg=sarl.staff.length,saStaff=sa.staff.length,h=rpHire(sarl,'rh');
+  if(!h.ok||sarl.staff.length!==staffBeforeOrg+1||sa.staff.length!==saStaff||sarl.staff.some(e=>sa.staff.includes(e)))throw new Error('personnels non séparés');
   const app=rpAddApprentice(sarl,'CFC');if(!app.ok)throw new Error('apprenti absent');
   app.app.left=1;app.app.skill=90;const empBefore=sarl.emp;rpApprenticeDone(sarl,app.app,()=>{});
   if(sarl.emp!==empBefore+1||!sarl.staff.some(e=>e.n===app.app.pn))throw new Error('apprenti diplômé non embauché');
@@ -436,7 +436,7 @@ vm.runInContext(`{
 
   // Desktop modules, raccourcis débutant, breadcrumb, recherche globale
   h=vSidebar();clean2('sidebar',h);
-  ['Parcours','Suisse RP','Argent','Agences','Immobilier','Bourse','Crypto','Vie privée','Messagerie','Guide','Recherche','Réglages','Épargne','Petit business','Permis','Impôts','Sauvegarde'].forEach(x=>{if(!h.includes(x))throw new Error('module/raccourci absent '+x)});
+  ['Carrière','Suisse RP','Business','Argent','Agences','Immobilier','Bourse','Crypto','Vie privée','Messagerie','Guide','Recherche','Réglages','Épargne','Permis','Impôts'].forEach(x=>{if(!h.includes(x))throw new Error('module/raccourci absent '+x)});
   moduleGo('biz:agences');if(S.tab!=='biz'||rpNormalize().view!=='agences')throw new Error('module agences incorrect');
   moduleGo('ext:drive');if(S.tab!=='suisse'||extNormalize().view!=='drive')throw new Error('module permis incorrect');
   moduleGo('vsub:rev');if(S.tab!=='vie'||S.vsub!=='rev')throw new Error('module petit business incorrect');
@@ -643,9 +643,9 @@ vm.runInContext(`{ const clean2=(n,x)=>{if(/undefined|NaN/.test(String(x)))throw
   if(!mr.ok||mr.co.parentId!==parent.id||mr.co.n!=='Garage Groupe Test')throw new Error('rachat filiale par maison mère incorrect '+JSON.stringify(mr));
   const subsidiary=mr.co;mr=acqRestructure(subsidiary.id,'synergies');if(!mr.ok)throw new Error('restructuration synergies incorrecte');
   target=rpNormalize().pmes.find(p=>['active','vente'].includes(p.state)&&p.s==='studio')||rpNormalize().pmes.find(p=>['active','vente'].includes(p.state));
-  const staffBefore=parent.staff.length;
+  const staffBeforeOrg=parent.staff.length;
   mr=rpBuyPme(target.id,rpPmePrice(target),'investisseurs',0,{buyerId:parent.id,structure:'fusion'});
-  if(!mr.ok||mr.structure!=='fusion'||parent.staff.length<=staffBefore)throw new Error('fusion par entreprise incorrecte '+JSON.stringify(mr));
+  if(!mr.ok||mr.structure!=='fusion'||parent.staff.length<=staffBeforeOrg)throw new Error('fusion par entreprise incorrecte '+JSON.stringify(mr));
   mh=rpBizMarche();clean2('marché rachat groupe international',mh);
   ['Marché / rachat d’entreprises','Arbre du groupe','Expansion internationale depuis la Suisse','Moi en personne','maison mère','Filiale séparée','Fusion complète','Audit profond'].forEach(x=>{if(!mh.includes(x))throw new Error('marché rachat absent '+x)});
   mr=acqSellCompany(subsidiary.id,0.5);if(!mr.ok||S.cos.some(c=>c.id===subsidiary.id))throw new Error('revente filiale incorrecte');
@@ -684,4 +684,126 @@ vm.runInContext(`{ const clean2=(n,x)=>{if(/undefined|NaN/.test(String(x)))throw
   if(!Number.isFinite(nw())||!Number.isFinite(S.cash)||!Number.isFinite(mgrCo()?mgrCo().treasury:0))throw new Error('état long terme NaN');
 }`, ctx);
 
-console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs, business demandés, rivalité/PNJ/compétences, associés bras droits, rachats/groupe/filiale/fusion, expansion internationale et contacts/mariage agent de joueurs');
+// Employé toute sa vie + pendant patron
+vm.runInContext(`
+  const clean3=(label,h)=>{if(/undefined|NaN/.test(h))throw new Error('défaut rendu '+label)};
+  // Ancienne sauvegarde sans emp + ancien job/staff migrés
+  S=fresh();S.canton='VD';S.sex='f';S.dream='million';S.m=120;S.cash=80000;S.acct=true;S.mail.addr='test@example.ch';menu=false;
+  S.job={f:'inf',lvl:3,emp:'Swisscom',sal:6500,since:60,tt:'Informaticien'};S.cos=[{n:'Ancienne Société Test',s:'inf',city:'Lausanne',emp:2,app:[],mach:1,rep:.8,avg:3000,caAvg:40000,age:60,staff:[{id:'old_emp_1',n:'Employée Ancienne',role:'vente',sal:5200,skill:70,morale:72,since:0},{id:'old_emp_2',n:'Employé Ancien',role:'production',sal:4800,skill:62,morale:58,since:12}]}];
+  delete S.emp;normalizeState();
+  if(!S.emp||S.job.sal13==null||!S.job.bossName||!S.job.colleagues.length||S.cos[0].staff.some(e=>e.loyalty==null||e.sal13==null))throw new Error('migration emp ancienne sauvegarde incorrecte');
+  let eh=empCareerPanel();clean3('carrière employé',eh);
+  ['Carrière employé','fiche de salaire','Provision impôts','Grade','Ancienneté','Formation financée'].forEach(x=>{if(!eh.includes(x))throw new Error('panel employé absent '+x)});
+  eh=empBossPanel(S.cos[0]);clean3('patron demandes',eh);
+  ['Patron · demandes des employés','Réputation employeur','Fidélité moyenne'].forEach(x=>{if(!eh.includes(x))throw new Error('panel patron absent '+x)});
+  // Nouvelle partie / offres / candidature : termes 13e, vacances, télétravail visibles
+  S=fresh();S.canton='VD';S.sex='m';S.dream='million';S.m=108;S.cash=50000;S.acct=true;S.mail.addr='test@example.ch';S.dip={cfc:'inf'};S.xp=48;menu=false;normalizeState();genOffers();
+  if(!S.offers.every(o=>typeof o.sal13==='boolean'&&o.holidays&&o.grade!=null))throw new Error('offres sans termes contrat');
+  S.jres={q:'informatique',ct:'VD',m:S.m,list:S.offers.slice(0,3).map(o=>({...o,city:'Lausanne',ct:'VD'}))};eh=vJobSearch();clean3('recherche emploi termes',eh);
+  if(!/brut × (12|13)/.test(eh)||!eh.includes('vacances'))throw new Error('termes offres non visibles');
+  hire({f:'inf',lvl:3,emp:'Swisscom',sal:6500,tt:'Informaticien',sal13:true,holidays:25,tele:true,teleDays:2,grade:3,contract:'CDI'});
+  if(!S.job.sal13||S.job.teleDays!==2||empAnnualGross()!==84500||empCareer().contracts<1)throw new Error('hire termes 13e incorrect');
+  // Fiche brut/net, charges, LPP, provision impôts
+  const slip=empPayslip(6500);if(!(slip.social>0&&slip.lpp>0&&slip.tax>0&&slip.net<6500&&slip.net>4500))throw new Error('fiche salaire incorrecte '+JSON.stringify(slip));
+  empCareer().taxProvision=slip.tax;const imp0=S.svPockets.impots.bal;let er=empCareerAction('taxsave');
+  if(!er.ok||S.svPockets.impots.bal<=imp0)throw new Error('provision impôts non mise de côté');
+  // Décembre avec 13e puis sans 13e via boucle mensuelle réelle
+  S.sit=null;S.mom=[];S.ot=0;S.sick=0;S.jail=0;S.pro=92;S.hp=100;S.joy=80;S.xp=0;S.m=3;let repEmp=next();if(!repEmp||repEmp.sal<12000||!empCareer().lastPayslip.thirteenth)throw new Error('13e décembre absent '+JSON.stringify(repEmp&&repEmp.sal));
+  S.job.sal13=false;S.sit=null;S.mom=[];S.m=15;repEmp=next();if(!repEmp||repEmp.sal>7500||empCareer().lastPayslip.thirteenth)throw new Error('sans 13e décembre incorrect '+JSON.stringify(repEmp&&repEmp.sal));
+  S.job.sal13=true;S.xp=48;
+  // Augmentation acceptée/refusée, prime, formation, grade, télétravail, choix collègue/chef
+  S.pro=92;S.lastRaise=-99;er=rpCareerAsk(7200,'responsabilites',0);if(er.kind!=='accepted'||S.job.sal!==7200)throw new Error('augmentation employé acceptée absente');
+  S.lastRaise=-99;er=rpCareerAsk(12000,'anciennete',.999);if(er.kind!=='refused')throw new Error('augmentation employé refusée absente');
+  er=empCareerAction('bonus',0);if(!er.ok||!er.amount)throw new Error('prime employé absente');
+  er=empCareerAction('formation',0);if(!er.ok||empCareer().formations<1)throw new Error('formation financée employé absente '+JSON.stringify(er));
+  const grade0=S.job.grade;er=empCareerAction('grade',0);if(!er.ok||S.job.grade<=grade0)throw new Error('grade employé absent');
+  er=empCareerAction('tele',0);if(!er.ok||S.job.teleDays<3)throw new Error('télétravail employé absent');
+  empChoiceMake('collegue',true);er=empChoiceAct(0);if(!er.ok)throw new Error('choix collègue employé incorrect');
+  empChoiceMake('chef',true);const savedChoice=JSON.parse(JSON.stringify(empCareer().choice));empCareer().choice=savedChoice;normalizeState();er=empChoiceAct(0);if(!er.ok)throw new Error('choix carrière après sauvegarde/rechargement incorrect');
+  // Patron : demandes employés acceptées, contre-proposées, refus + départ rival
+  S.cash=500000;const co=rpCreateCompany('inf','Patron Test SA','sarl',120000).co;co.treasury=500000;while(co.staff.length<8)rpHire(co,'vente');
+  empBossState().requests=[];const kinds=['augmentation','prime','heures','formation','grade','vacances','teletravail','treizieme'];
+  kinds.forEach((kind,i)=>{const emp=co.staff[i];emp.since=S.m-72;emp.perf=88;emp.loyalty=70;emp.morale=75;emp.fatigue=65;if(kind==='teletravail'){emp.tele=true;emp.teleDays=0}if(kind==='treizieme')emp.sal13=false;
+    const req=empStaffRequestCreate(co,emp,kind,true);if(!req)throw new Error('demande patron absente '+kind);
+    const mode=i%3===1?'contre':'accepter';er=empStaffRequestAct(req.id,mode,.99);if(!er.ok)throw new Error('demande patron '+kind+' '+mode+' incorrecte '+JSON.stringify(er))});
+  if(empBossState().accepted<1||empBossState().countered<1)throw new Error('compteurs patron accepté/contre absents');
+  const leaver=co.staff[0];leaver.loyalty=20;leaver.morale=25;leaver.perf=92;const reqLeave=empStaffRequestCreate(co,leaver,'augmentation',true);
+  er=empStaffRequestAct(reqLeave.id,'refuser',0);if(!er.ok||co.staff.some(e=>e.id===leaver.id)||empBossState().departures<1)throw new Error('refus patron départ rival absent');
+  eh=rpBizPersonnel();clean3('personnel patron',eh);if(!eh.includes('Patron · demandes des employés')||!eh.includes('fidélité'))throw new Error('vue personnel patron incomplète');
+  S.fq='fiche salaire 13e rh grade';eh=vFind();clean3('recherche employé',eh);if(!eh.includes('Employé toute sa vie'))throw new Error('recherche employé absente');
+  S.fq='patron demandes employes augmentation';eh=vFind();clean3('recherche patron',eh);if(!eh.includes('Patron : demandes'))throw new Error('recherche patron absente');
+  // Longue carrière employé + longue gestion employés sans NaN
+  S.job={f:'log',lvl:2,emp:'Culligan',sal:5200,since:S.m,tt:'Magasinier-technicien d’atelier',sal13:true,holidays:25,tele:false,grade:2,contract:'CDI'};normalizeState();
+  for(let i=0;i<240;i++){S.m++;S.sit=null;rpMonthly(()=>{},{sal:S.job?S.job.sal:0,tax:600});normalizeState()}
+  if(!Number.isFinite(S.cash)||!Number.isFinite(nw())||S.cos.some(c=>!Number.isFinite(c.treasury)||c.staff.some(e=>!Number.isFinite(e.sal+e.morale+e.loyalty+e.fatigue))))throw new Error('longue carrière/gestion employés NaN');
+  eh=empCareerPanel();clean3('carrière longue',eh);eh=rpBizPersonnel();clean3('personnel long',eh);
+  if(empCareer().totalGross<=0||empBossState().employerRep<0)throw new Error('cumuls longue carrière absents');
+  // Organisation, secteurs, apprentis, managers, recrutement, capacité
+  S.cash=900000;const orgCo=rpCreateCompany('log','Org Test SA','sarl',200000).co;orgCo.treasury=900000;orgCo.caAvg=90000;
+  while(orgCo.staff.length<10)rpHire(orgCo,'logistique');
+  orgNormalize(orgCo);eh=orgPanel(orgCo);clean3('organisation',eh);
+  if(!eh.includes('Organisation · secteurs')||!eh.includes('Employé de commerce')||!eh.includes('Installateur sanitaire')||!eh.includes('Recrutement : interne gratuit'))throw new Error('panneau organisation incomplet');
+  let or=orgStartRecruit(orgCo,'direction','manager','linkedin',true);if(!or.ok||!orgCo.org.vacancies.length)throw new Error('recrutement LinkedIn absent');
+  const vacOrg=orgCo.org.vacancies[0];vacOrg.left=0;or=orgHireCandidate(orgCo,vacOrg.id,vacOrg.candidates[0].id);if(!or.ok||!orgLeaders(orgCo).length)throw new Error('embauche manager candidat absente');
+  or=orgStartRecruit(orgCo,'admin','commerce','interne');if(!or.ok)throw new Error('recrutement interne gratuit absent');
+  or=rpAddApprentice(orgCo,'CFC');if(!or.ok||!orgCo.app.length||!orgCo.app[0].sal||!orgCo.app[0].former)throw new Error('apprenti CFC organisation absent');
+  const appTest=orgCo.app[0];appTest.skill=90;appTest.school=90;appTest.motivation=90;const staffBeforeApp=orgCo.staff.length;rpApprenticeDone(orgCo,appTest,()=>{});orgCo.app=orgCo.app.filter(a=>a!==appTest);
+  if(orgCo.staff.length<=staffBeforeApp)throw new Error('apprenti qualifié non embauché');
+  or=orgSetMode(orgCo,'passif');if(!or.ok||orgCo.org.mode!=='passif')throw new Error('mode passif absent');
+  const capTestOrg=orgCapacity(orgCo);if(!Number.isFinite(capTestOrg.load+capTestOrg.occ+capTestOrg.payRatio))throw new Error('capacité NaN');
+  or=orgCapacityAction(orgCo,'overtime');if(!or.ok)throw new Error('heures sup capacité absentes');
+  or=orgCapacityAction(orgCo,'expand');if(!or.ok)throw new Error('agrandir dépôt absent');
+  or=orgDecision(orgCo,orgCo.staff[0].id,'raise');if(!or.ok)throw new Error('décision patron augmenter absente');
+  or=orgDecision(orgCo,orgCo.staff[0].id,'sanction');if(!or.ok||!orgCo.staff[0].warn)throw new Error('sanction patron absente');
+  // TVA, fournisseurs, retours, Poste
+  orgCo.caAvg=20000;vatNormalize(orgCo);const invTestOrg=vatInvoice(orgCo,10000,'vente');if(!orgCo.vat||invTestOrg.vat<=0||invTestOrg.ttc<=invTestOrg.ht)throw new Error('TVA vente absente');
+  vatInvoice(orgCo,4000,'achat');if(vatDue(orgCo)<=0)throw new Error('TVA due absente');or=vatDeclare(orgCo);if(!or.ok||vatDue(orgCo)!==0)throw new Error('décompte TVA absent');
+  or=supOrder(orgCo,0);if(!or.ok||!orgCo.org.supOrders.length)throw new Error('commande fournisseur absente');
+  const supOrdOrg=orgCo.org.supOrders[0];supOrdOrg.left=0;or=supReceive(orgCo,supOrdOrg.id);if(!or.ok||!supOrdOrg.proof)throw new Error('contrôle réception fournisseur absent');
+  supOrdOrg.issue='casse';supOrdOrg.deadline=S.m+1;or=supComplain(orgCo,supOrdOrg.id,'remboursement');if(!or.ok)throw new Error('plainte fournisseur absente');
+  or=clientShip(orgCo);if(!or.ok||!orgCo.org.clientReturns.length)throw new Error('expédition client fournisseur absente');
+  const retTestOrg=orgCo.org.clientReturns[0];retTestOrg.issue='manquant';retTestOrg.deadline=S.m-1;or=clientReturnAct(orgCo,retTestOrg.id,'refuser');if(!or.ok||!retTestOrg.state.includes('délai'))throw new Error('refus retour délai dépassé absent');
+  or=posteSend('colis',false);if(!or.ok||!posteNormalize().shipments.length)throw new Error('La Poste colis absent');
+  // Manager salarié multi-sites et pouvoirs
+  S.job={f:'log',lvl:5,emp:'Culligan',sal:8500,since:S.m-60,tt:'Manager logistique',sal13:true,holidays:25,tele:true,teleDays:1,grade:5,contract:'CDI'};normalizeState();
+  if(!S.job.lead||S.job.lead.team.length<8||S.job.lead.sites.length<2||!S.job.lead.sites.some(x=>x.canton==='Genève'))throw new Error('manager salarié multi-sites absent');
+  eh=leadPanel(S.job);clean3('lead panel',eh);if(!eh.includes('Manager')||!eh.includes('Genève'))throw new Error('panneau manager salarié incomplet');
+  or=leadDecision('inventaire',0);if(!or.ok)throw new Error('décision manager inventaire absente');
+  or=leadDecision('licencier',0);if(or.ok)throw new Error('pouvoir licenciement manager grade5 devrait être refusé');
+  S.job.grade=6;leadNormalize(S.job);or=leadDecision('depot',0);if(!or.ok||S.job.lead.sites.length<3)throw new Error('directeur ouverture dépôt absent');
+  empCareer().headhunt=[{id:'hh-test',channel:'LinkedIn',emp:'Debrunner Acifer',sal:9500,grade:6,canton:'Genève',m:S.m}];
+  or=empHeadhuntAct('hh-test','apply',0);if(!or.ok||S.job.emp!=='Debrunner Acifer')throw new Error('chasse de tête LinkedIn absente');
+  // Homme/femme respectueux
+  S.sex='f';sexNormalize();eh=sexLifePanel();clean3('santé femme',eh);if(!eh.includes('contraception')||eh.includes('émotive'))throw new Error('panneau femme incorrect');
+  or=sexAct('sexcontra','pilule');if(!or.ok||S.sexLife.contraception!=='pilule')throw new Error('contraception absente');
+  S.sex='m';eh=sexLifePanel();clean3('militaire homme',eh);if(!eh.includes('taxe d’exemption'))throw new Error('panneau militaire absent');
+  // Paiements TWINT/Revolut/PayPal : devis, confirmation, annulation, limite, historique
+  S.cash=50000;payNormalize();let qPay=payQuote('revolut',100,'EUR','international',false);
+  if(!(qPay.fee>0&&qPay.total>qPay.baseCHF&&qPay.delay))throw new Error('devis Revolut incorrect');
+  payNormalize().pending=qPay;const cashBeforePay=S.cash;or=payConfirm(null,.99);if(!or.ok||S.cash>=cashBeforePay||!payNormalize().hist.length)throw new Error('confirmation paiement absente');
+  payNormalize().pending=payQuote('twint',50,'CHF','client',false);orgActDispatch('paycancel');if(payNormalize().pending)throw new Error('annulation paiement absente');
+  payNormalize().twint.used=999999;or=payConfirm(payQuote('twint',50,'CHF','client',false),.99);if(or.ok)throw new Error('limite TWINT non appliquée');payNormalize().twint.used=0;
+  eh=payPanel();clean3('paiements panel',eh);if(!eh.includes('TWINT')||!eh.includes('Revolut')||!eh.includes('PayPal')||!eh.includes('Nouveau virement'))throw new Error('panneau paiements incomplet');
+  // Commandes en ligne
+  shopNormalize().cart=[];orgActDispatch('shopadd','0:perso');if(!shopNormalize().cart.length||shopTotals().ttc<=0)throw new Error('panier commande en ligne absent');
+  or=shopCheckout('twint');if(!or.ok||!shopNormalize().orders.length)throw new Error('commande en ligne checkout absent');
+  // Finition
+  eh=finPanel();clean3('finition panel',eh);if(!eh.includes('Scénarios')||!eh.includes('Journal de vie')||!eh.includes('Téléphone')||!eh.includes('Carte Suisse'))throw new Error('panneau finition incomplet');
+  if(DIFFS.length<4||DIFFS[3][0]!=='Hardcore')throw new Error('difficultés finition absentes');
+  finAct('finscenario','million');if(finNormalize().scenario!=='million')throw new Error('scénario finition absent');
+  finAct('finaccess','big');if(!finNormalize().access.big)throw new Error('accessibilité finition absente');
+  S.fq='twint revolut paypal virement';eh=vFind();clean3('recherche paiements',eh);if(!eh.includes('TWINT'))throw new Error('recherche paiements absente');
+  S.fq='tva facture decompte';eh=vFind();clean3('recherche TVA',eh);if(!eh.includes('TVA'))throw new Error('recherche TVA absente');
+  // Longue organisation sans NaN
+  for(let i=0;i<60;i++){S.m++;orgMonthly(()=>{});finMonthly(()=>{});normalizeState()}
+  if(S.cos.some(c=>!Number.isFinite(c.treasury)||c.staff.some(e=>!Number.isFinite(e.sal+e.morale+e.loyalty+e.fatigue))))throw new Error('longue organisation NaN');
+
+  // Menu principal simple : Talents secondaire seulement
+  if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal incorrect '+NAV.map(x=>x[1]).join('|'));
+  if(NAV.some(x=>/talent/i.test(x[1])))throw new Error('Talents ne doit pas être menu principal');
+  eh=empCareerPanel();clean3('carrière manager optionnel',eh);if(!eh.includes('Carrière manager de talents (optionnel, secondaire)'))throw new Error('voie manager secondaire carrière absente');
+
+`, ctx);
+
+
+console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs, business demandés, rivalité/PNJ/compétences, associés bras droits, rachats/groupe/filiale/fusion, expansion internationale, contacts/mariage agent de joueurs, employé toute sa vie et demandes des employés côté patron, organisation/secteurs/dépôts/apprentis/managers/recrutement/capacité, manager salarié multi-sites, homme/femme, TWINT/Revolut/PayPal, TVA/fournisseurs/retours/La Poste, commandes en ligne, finition tutoriel/difficultés/scénarios/journal/téléphone/carte/accessibilité');
