@@ -482,4 +482,117 @@ vm.runInContext(`{
   if(!Number.isFinite(nw())||!Number.isFinite(S.cash))throw new Error('état agences NaN');
 }`,ctx);
 
-console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant et agences créer/intégrer/partenaire/mandats');
+
+// Manager / talents + marques + déplacements + malhonnête + vie réelle + paris
+vm.runInContext(`{ const clean2=(n,x)=>{if(/undefined|NaN/.test(String(x)))throw new Error(n+' contient undefined/NaN')}; // bloc isolé
+  // Ancienne sauvegarde sans champs manager/vie/paris
+  S=fresh();S.canton='VD';S.sex='f';S.dream='million';S.m=72;S.bizAcct=true;S.acct=true;S.cash=300000;menu=false;
+  const oldSave=JSON.parse(JSON.stringify(S));delete oldSave.mgr;delete oldSave.vie;delete oldSave.gam;delete oldSave.bfx;
+  S=Object.assign(fresh(),oldSave);normalizeState();render();
+  if(!S.mgr||!S.vie||!Number.isFinite(nw()))throw new Error('ancienne sauvegarde manager/vie NaN');
+  let mh=rpBizManager();clean2('manager vide',mh);
+  ['Manager / Agence de talents','Créer votre agence de management','Talents','Marques & collaborations','Déplacements','Finances','Réputation'].forEach(x=>{if(!mh.includes(x))throw new Error('manager absent '+x)});
+  // Création + prospects des 4 univers
+  let mr=mgrCreate('Léman Talent Management','sarl',60000,'tous');
+  if(!mr.ok||!mgrCo()||mgrNormalize().prospects.length<4)throw new Error('création manager incorrecte '+JSON.stringify(mr));
+  const cats=new Set(mgrNormalize().prospects.map(t=>t.cat));
+  ['music','sport','creator','streamer'].forEach(k=>{if(!cats.has(k))throw new Error('catégorie talent absente '+k)});
+  const p0=mgrNormalize().prospects[0];
+  if(!p0.platform||!p0.niche||!(p0.audience>0)||!(p0.views>0))throw new Error('talent réaliste incomplet');
+  // Refus de prospect + négociation refusée/contre-proposition + signature
+  mr=mgrRefuseProspect(mgrNormalize().prospects[mgrNormalize().prospects.length-1].id);
+  if(!mr.ok)throw new Error('refus prospect incorrect');
+  const hard=mgrNormalize().prospects[0];
+  mr=mgrNegotiate(hard.id,{dur:60,com:.40,excl:'totale',advance:0,services:'base',exit:'dure'},0.99);
+  if(mr.ok||hard.status==='signe')throw new Error('négociation abusive acceptée');
+  const t1=mgrNormalize().prospects[0];
+  mr=mgrNegotiate(t1.id,{dur:24,com:.12,excl:'partielle',advance:2000,services:'premium',exit:'souple'},0);
+  if(!mr.ok||t1.status!=='signe'||!t1.contract)throw new Error('signature talent incorrecte '+JSON.stringify(mr));
+  // Deuxième talent via contre-proposition acceptée
+  const t2=mgrNormalize().prospects[0];
+  mr=mgrNegotiate(t2.id,{dur:36,com:.30,excl:'totale',advance:0,services:'base',exit:'dure'},0.55);
+  if(t2.counter){mr=mgrAcceptCounter(t2.id);if(!mr.ok||t2.status!=='signe')throw new Error('contre-proposition non signée')}
+  // Prospection mensuelle + investissement / retrait / budgets
+  mr=mgrScout('creator');if(!mr.ok)throw new Error('prospection manager incorrecte '+JSON.stringify(mr));
+  const cash0=S.cash;mr=mgrInvest(10000);if(!mr.ok||S.cash!==cash0-10000)throw new Error('investissement manager incorrect');
+  mr=mgrWithdraw(3000);if(!mr.ok||S.cash!==cash0-7000)throw new Error('retrait manager incorrect');
+  mr=mgrBudgetSet('marketing',4000);if(!mr.ok||mgrNormalize().budget.marketing!==4000)throw new Error('budget manager incorrect');
+  // Marques : offre, négociation cachet, signature, exclusivité bloquante
+  let o=mgrMakeOffer(t1);if(!o)throw new Error('offre marque absente');
+  const fee0=o.fee;mr=mgrOfferNegotiate(o.id,'cachet',0);
+  if(!mr.ok||o.fee<=fee0)throw new Error('négociation cachet incorrecte');
+  o.excl='totale';mr=mgrOfferNegotiate(o.id,'signer',0);
+  if(!mr.ok||!mgrNormalize().collabs.some(c=>c.id===o.id&&c.state==='actif'))throw new Error('signature collaboration incorrecte '+JSON.stringify(mr));
+  const o2=mgrMakeOffer(t1);o2.sector=o.sector;o2.excl='totale';
+  mr=mgrOfferNegotiate(o2.id,'signer',0);
+  if(mr.ok||!/Exclusivité bloquante/.test(mr.text))throw new Error('exclusivité bloquante non respectée');
+  mr=mgrOfferNegotiate(o2.id,'refuser');if(!mr.ok)throw new Error('refus offre incorrect');
+  // Déplacements : confort, visa, annulation
+  let tr=mgrMakeTrip(t1,1);if(!tr||!(tr.cost>0))throw new Error('déplacement absent');
+  tr.visa=300;tr.visaDone=false;mr=mgrTripAct(tr.id,'visa');if(!mr.ok||!tr.visaDone)throw new Error('visa déplacement incorrect');
+  mr=mgrTripAct(tr.id,'premium');if(!mr.ok||tr.comfort!=='premium')throw new Error('confort déplacement incorrect');
+  const tr2=mgrMakeTrip(t1,2);mgrCo().treasury+=50000;mr=mgrTripAct(tr2.id,'annuler');if(!mr.ok||tr2.state!=='annule')throw new Error('annulation déplacement incorrecte');
+  // Revenus / OP / perte possible sur plusieurs mois
+  const tre0=mgrCo().treasury;for(let i=0;i<6;i++){S.m++;mgrMonthly(()=>{},{});vieMonthly(()=>{},{});}
+  if(!mgrNormalize().last||!Number.isFinite(mgrNormalize().last.pr)||!Number.isFinite(mgrCo().treasury))throw new Error('mensuel manager NaN');
+  if(!(mgrNormalize().totalCom>0))throw new Error('commissions manager absentes');
+  // Malhonnête : gain immédiat puis découverte forcée avec conséquences
+  const tre1=mgrCo().treasury;mr=mgrCheat('commission_cachee',t1.id);
+  if(!mr.ok||!(mr.gain>0)||mgrCo().treasury<=tre1)throw new Error('gain malhonnête absent');
+  const sec=mgrNormalize().secrets.find(x=>x.state==='cache');if(!sec)throw new Error('secret malhonnête absent');
+  const rep0=mgrNormalize().rep;mgrCheatDiscovered(sec,()=>{});
+  if(sec.state!=='decouvert'||mgrNormalize().strikes<1||mgrNormalize().rep>=rep0)throw new Error('conséquence malhonnête absente');
+  // Choix moral
+  mgrNormalize().choice=null;const ch=mgrChoiceMake('burnout',t1);
+  if(ch){mr=mgrChoiceAct(0);if(!mr.ok)throw new Error('choix moral manager incorrect')}
+  // Vues manager toutes sections sans undefined/NaN
+  ['agence','talents','contrats','marques','deplacements','finances','reputation'].forEach(tab=>{mgrNormalize().tab=tab;mh=rpBizManager();clean2('manager '+tab,mh)});
+  mh=rpBizAgences();clean2('hub agences manager',mh);if(!mh.includes('Manager / Agence de talents'))throw new Error('manager non trouvable depuis Agences');
+  S.fq='manager influenceur twitch';mh=vFind();clean2('recherche manager',mh);if(!mh.includes('Manager : agence de talents'))throw new Error('recherche manager absente');
+  // Vie réelle : actions, choix, objectifs, panel
+  mh=vVieReelle();clean2('vie réelle',mh);
+  ['Vie réelle','Santé','Stress','Sommeil','Objectifs et succès'].forEach(x=>{if(!mh.includes(x))throw new Error('vie réelle absent '+x)});
+  mr=vieAct('dormir');if(!mr.ok)throw new Error('action vie dormir incorrecte');
+  mr=vieAct('dormir');if(mr.ok)throw new Error('action vie répétée le même mois');
+  vieNormalize().choice=null;vieChoiceMake('admin');mr=vieChoiceAct(0);if(!mr.ok)throw new Error('choix vie admin incorrect');
+  vieGoalsCheck(()=>{});if(!vieNormalize().goals.agence)throw new Error('objectif agence non validé');
+  // Paris sportifs : fixtures, pari simple, combiné, limite, historique, conflit talent
+  const fx=betFixtures();if(fx.length<7)throw new Error('fixtures paris incomplètes');
+  ['Football suisse','Football international','Hockey suisse','Tennis','MMA'].forEach(x=>{if(!fx.some(f=>f.sport.includes(x)))throw new Error('sport pari absent '+x)});
+  betNormalize().limit=1000;betNormalize().staked=0;S.cash=50000;
+  mr=betPlace([fx[0].id],20,0);if(!mr.ok||!mr.win||betNormalize().bets.length<1)throw new Error('pari simple gagnant incorrect '+JSON.stringify(mr));
+  mr=betPlace([fx[0].id,fx[1].id],20,0.999);if(!mr.ok||mr.win)throw new Error('combiné perdant incorrect');
+  betNormalize().limit=30;mr=betPlace([fx[0].id],50,0);if(mr.ok)throw new Error('limite de mise non respectée');
+  betNormalize().limit=1000;mh=betPanel();clean2('paris sportifs',mh);
+  ['Paris sportifs complets','Combiné','Historique des paris','Limite mensuelle'].forEach(x=>{if(!mh.includes(x))throw new Error('paris absent '+x)});
+  mh=vJeu();clean2('jeux argent',mh);if(!mh.includes('Euro Millions')||!mh.includes('Paris sportifs complets'))throw new Error('jeux argent incomplet');
+
+  // Business demandés : secteurs, création, gestion, risque, agrandissement, collab talent
+  ['vet','res','ff','bar','barb','coi','gar','gym','studio','locv','agimmo','import','formation','saas','clubsport','concert','agevt','fran'].forEach(id=>{
+    if(!SEC.some(x=>x.id===id))throw new Error('secteur business absent '+id)});
+  S.cash=600000;const bizIds=['vet','barb','gym','studio','import','saas','concert'];
+  bizIds.forEach(id=>{const x=rpCreateCompany(id,'Business Test '+id,'sarl',Math.max(by(SEC,id).start,20000));
+    if(!x.ok||!x.co.biz)throw new Error('création business '+id+' incorrecte '+JSON.stringify(x))});
+  const bco=S.cos.find(c=>c.s==='vet');bco.treasury+=80000;
+  mh=bizPanel(bco);clean2('panel business',mh);
+  ['Gestion du business','Stock','Marketing','Avis Google','Risque spécifique','Collaboration talent'].forEach(x=>{if(!mh.includes(x))throw new Error('panel business absent '+x)});
+  mr=bizAct('bizstock',bco.id);if(!mr.ok)throw new Error('restock business incorrect '+JSON.stringify(mr)+' treasury='+bco.treasury+' id='+bco.id);
+  mr=bizAct('bizmarketing',bco.id);if(!mr.ok)throw new Error('marketing business incorrect');
+  mr=bizAct('bizquality',bco.id);if(!mr.ok)throw new Error('qualité business incorrecte');
+  while(bco.staff.length<2)rpHire(bco,'vente');
+  mr=bizAct('bizlevel',bco.id);mr=bizAct('bizlevel',bco.id);
+  if(bco.biz.level!==2)throw new Error('agrandissement business incorrect');
+  if(mgrSigned().length){bco.treasury+=50000;mr=bizAct('bizcollab',bco.id);if(!mr.ok)throw new Error('collab business-talent incorrecte '+JSON.stringify(mr))}
+  bizMonthly(()=>{});if(!bco.biz.last||!Number.isFinite(bco.biz.last.delta))throw new Error('mensuel business NaN');
+  rpNormalize().view='ensemble';mh=vBizBase();clean2('entreprises business',mh);
+  ['Marque de vêtements','Barbershop','Salle de sport','Studio musique','Import-export','Application / SaaS','Événementiel concerts','Franchise locale'].forEach(x=>{if(!mh.includes(x))throw new Error('création business absent '+x)});
+  mh=vLoopPanel();clean2('boucle jeu',mh);
+  ['Prochain objectif','Court terme','Moyen terme','Long terme','Rivalité manager','niveau de vie'].forEach(x=>{if(!mh.includes(x))throw new Error('boucle absent '+x)});
+  const pts0=loopState().points;loopMonthly(()=>{});if(!(loopState().points>pts0))throw new Error('points progression absents');
+  // Long terme : 36 mois manager + vie sans NaN
+  for(let i=0;i<36;i++){S.m++;mgrMonthly(()=>{},{});vieMonthly(()=>{},{});normalizeState()}
+  mh=rpBizManager();clean2('manager long terme',mh);mh=vVieReelle();clean2('vie long terme',mh);
+  if(!Number.isFinite(nw())||!Number.isFinite(S.cash)||!Number.isFinite(mgrCo()?mgrCo().treasury:0))throw new Error('état long terme NaN');
+}`, ctx);
+
+console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA RP Suisse complet, extension Suisse RP travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs et business demandés');
