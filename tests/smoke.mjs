@@ -1166,7 +1166,7 @@ vm.runInContext(`
  S.fq='';const guideHtml=guidePanel();cleanFree('guide',guideHtml);
  if(!guideHtml.includes('Guide / aide-mémoire')||!guideHtml.includes('où trouver quoi')||!guideHtml.includes('Parcours débutant')||!guideHtml.includes('Glossaire simple')||!guideHtml.includes('Je suis bloqué')||!guideHtml.includes('franchise'))throw new Error('guide aide-mémoire absent');
  S.fq='franchise';if(!guidePanel().includes('Franchise'))throw new Error('recherche guide absente');S.fq='';
- if(!vFind().includes('Guide / aide-mémoire'))throw new Error('guide absent Recherche/objectifs');
+ if(vFind().includes('Guide / aide-mémoire')||!vFind().includes('Que cherchez-vous'))throw new Error('recherche simple absente');
  // Vie réelle suisse
  S.job={f:'log',lvl:2,emp:'Culligan',sal:4500,since:S.m,sal13:false,perf:60};S.study=null;normalizeState();
  const realHtml=realLifePanel();cleanFree('vie réelle',realHtml);
