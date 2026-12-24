@@ -1823,9 +1823,9 @@ function vAlerts(){const urgent=S.mail.list.filter(x=>x.k==='itv'||x.k==='offer'
  const sit=S.sit&&!S.sit.res?`<div class="capr" style="align-items:center;margin-top:8px"><span><b>⚡ Une décision vous attend</b><span class="sub">Elle bloque l’avancement du temps.</span></span><button class="b go" data-act="alertsit">Décider maintenant</button></div>`:'';
  return`<section class="tut alerts" id="alerts"><span class="sub">À ne pas manquer</span><h3>Vos prochaines échéances</h3>${extH}${rows}${sit}</section>`}
 function vRecap(){const r=S.recap;if(!r)return'';const d=r.after-r.before;
- return`<section class="tut recap"><span class="sub">Récapitulatif · ${esc(r.from)} → ${esc(r.to)}</span><h3>${r.months} mois ont passé${r.stop?' · arrêt : '+esc(r.stop):''}</h3>
+ return`<section class="tut recap"><span class="sub">Résumé du mois · ${esc(r.from)} → ${esc(r.to)}</span><h3>${r.months===1?'Ce mois-ci':r.months+' mois ont passé'}${r.stop?' · arrêt : '+esc(r.stop):''}</h3>
  <p style="margin:0 0 8px">Flux revenus − dépenses : <b class="num ${cls(r.total)}">${money(r.total)}</b> · Fortune, marchés et valorisations inclus : <b class="num">${money(r.before)}</b> → <b class="num">${money(r.after)}</b> (<span class="num ${cls(d)}">${d>=0?'+':'−'}${money(Math.abs(d)).replace('−','')}</span>${Math.abs(d-r.total)>=1?`, dont valorisations ${d-r.total>=0?'+':'−'}${money(Math.abs(d-r.total)).replace('−','')}`:''}).${r.mail?' '+r.mail+' nouveau'+(r.mail>1?'x':'')+' message'+(r.mail>1?'s':'')+' à lire.':''}</p>
- ${r.events&&r.events.length?`<ul class="log" style="margin-bottom:10px">${r.events.map(e=>`<li><span>${esc(e.d)}</span>${esc(e.t)}</li>`).join('')}</ul>`:'<p class="sub">Aucun événement marquant : votre vie a avancé en silence.</p>'}
+ ${loopState().lastSummary?`<p style="margin:0 0 8px"><b>Le mois en bref :</b> ${esc(loopState().lastSummary)}</p>`:''}${r.events&&r.events.length?`<ul class="log" style="margin-bottom:10px">${r.events.map(e=>`<li><span>${esc(e.d)}</span>${esc(e.t)}</li>`).join('')}</ul>`:'<p class="sub">Aucun événement marquant : votre vie a avancé en silence.</p>'}
  <div class="ctl l"><button class="b go" data-act="recapok">Continuer ma vie</button>${r.mail?'<button class="b" data-act="tab" data-id="mail">Ouvrir la messagerie</button>':''}</div></section>`}
 function vDream(){if(S.dream||!S.canton)return'';const early=S.m-(S.m0||0)<3;
  return`<section class="tut"><span class="sub">${early?'Avant de commencer':'Nouveau'}</span>${early?`<h3>D'où partez-vous ?</h3><div class="list" style="margin-bottom:14px">${BGS.map(b=>`<button class="b${(S.bg||'moyen')===b.id?' go':''}" style="text-align:left;white-space:normal" data-act="bg" data-id="${b.id}"><b>${b.t}</b><br><span style="font-weight:400">${b.d}</span></button>`).join('')}</div>`:''}
@@ -3869,7 +3869,7 @@ function vDue(){if(!(S.bills.length||S.owe>0)||S.dueSkip===S.m||S.ret&&!S.bills.
  <p class="sub" style="margin-top:8px">Trois choix pour chaque ligne. Payer tout de suite coûte le montant affiché. Un arrangement de paiement l'étale sur six mois, avec 6 % de frais, et arrête la procédure. Laisser courir ajoute 25 % et ${money(70)} de frais au moment de la poursuite, puis cinq ans d'inscription au registre. ${S.bills.some(b=>S.cash<b.amt)?'Vous n\'avez pas de quoi tout régler : payez d\'abord les amendes, puis les plus anciennes.':''}</p></section>`}
 function vSaveNag(){if(S.over||S.m-(S.m0||0)<12)return'';let last=0;try{last=+localStorage.getItem('fortune-leman-dl')||0}catch(e){return''}if(Date.now()-last<7*864e5)return'';
  return`<div class="panel" style="margin-bottom:12px;border-color:var(--accent)"><b>💾 Mettez votre partie à l'abri</b><span class="sub">${last?'Votre dernière sauvegarde en fichier date de plus d\'une semaine.':'Vous n\'avez jamais téléchargé votre partie.'} Si l'iPhone efface les données du site, seule une sauvegarde en fichier la récupère. Gardez-la dans Fichiers ou sur iCloud.</span><div class="ctl l" style="margin-top:8px"><button class="b go" data-act="savedl">Télécharger la sauvegarde</button><button class="b" data-act="savelater">Plus tard</button></div></div>`}
-function vApercu(){const p=vApercu0(),h=S.over||S.final?'res':S.hsub;return vTutResume()+(h==='mis'?p[1]:h==='jour'?p[2]:vStreet()+vDue()+vRecap()+vCap()+p[0])}
+function vApercu(){const p=vApercu0(),h=S.over||S.final?'res':S.hsub;return vTutResume()+(h==='mis'?p[1]:h==='jour'?p[2]:vStreet()+vDue()+vRecap()+vLoopPanel()+vCap()+p[0])}
 function vApercu0(){const parts=[['Liquidités, épargne et liquide','--cash',Math.max(0,S.cash+(S.wal||0)+(S.sv||0))],['Bourse','--stock',secVal('s')],['Crypto','--crypto',secVal('c')],['Immobilier et terrains, net','--immo',Math.max(0,propGross()-propMort()+landVal())],['Entreprises','--biz',cosVal()],['Clubs','--club',clubVal()],['Garantie et valeur bancaire','--cash',Math.max(0,(S.dep||0)+bankVal())]];
  const tot=parts.reduce((t,p)=>t+p[2],0)||1,f=S.final;
  return[`${S.over?`<div class="banner">Faillite personnelle. Vos dettes dépassent vos actifs. <button class="b" data-act="tab" data-id="bilan">Voir le bilan de votre vie</button> <button class="b" data-act="new">Recommencer</button></div>`:''}
@@ -5851,10 +5851,10 @@ function bizPanel(co){bizNormalize(co);const b=co.biz,m=bizMeta(co),t=mgrSigned(
 
 
 // ===== Boucles de jeu : objectifs, progression, rival, récap vivant =====
-function loopState(){const v=vieNormalize();if(!v.loop||typeof v.loop!=='object')v.loop={points:0,level:1,rival:{n:'Agence Rivale du Lac',rep:58,talents:2},lastLevelM:-9};
+function loopState(){const v=vieNormalize();if(!v.loop||typeof v.loop!=='object')v.loop={points:0,level:1,rival:{n:'Agence Rivale du Lac',rep:58,talents:2},lastLevelM:-9,goalsDone:{},streak:0,lastSummary:'',lastChanceM:-9,lastRivalM:-9};
  const L=v.loop;L.points=Math.max(0,Math.round(mgrNum(L.points,0)));L.level=Math.max(1,Math.trunc(mgrNum(L.level,1)));
  if(!L.rival||typeof L.rival!=='object')L.rival={n:'Agence Rivale du Lac',rep:58,talents:2};
- L.rival.rep=mgrClamp100(L.rival.rep);L.rival.talents=Math.max(0,Math.trunc(mgrNum(L.rival.talents,2)));return L}
+ L.rival.rep=mgrClamp100(L.rival.rep);L.rival.talents=Math.max(0,Math.trunc(mgrNum(L.rival.talents,2)));if(!L.goalsDone||typeof L.goalsDone!=='object'||Array.isArray(L.goalsDone))L.goalsDone={};L.streak=Math.max(0,Math.trunc(mgrNum(L.streak,0)));L.lastSummary=String(L.lastSummary||'').slice(0,240);L.lastChanceM=Math.trunc(mgrNum(L.lastChanceM,-9));L.lastRivalM=Math.trunc(mgrNum(L.lastRivalM,-9));return L}
 function loopObjectives(){const v=vieNormalize(),g=mgrNormalize(),signed=mgrSigned().length;
  const pct=(x,max)=>Math.round(clamp(x/max,0,1)*100);
  return[
@@ -5872,23 +5872,39 @@ function loopObjectives(){const v=vieNormalize(),g=mgrNormalize(),signed=mgrSign
   ['Fortune nette CHF 250’000',Math.max(0,nw()),250000],
   ['Santé + sommeil au vert',Math.round((v.health+v.sleep)/2),80],
   ['Objectifs de vie',VIE_GOALS.filter(x=>v.goals[x[0]]).length,VIE_GOALS.length],['Ancienneté employé 10 ans',S.job?Math.max(0,S.m-S.job.since):0,120],['Employés fidèles 5 ans',S.cos.reduce((t,c)=>t+(c.staff||[]).filter(e=>S.m-(e.since||S.m)>=60).length,0),3]]}].map(sec=>({h:sec.h,items:sec.items.map(([n,x,max])=>({n,x:Math.round(x),max,p:pct(x,max),done:x>=max}))}))}
-function loopMonthly(log){const v=vieNormalize(),L=loopState(),g=mgrNormalize();
+function loopGoals(){const L=loopState(),v=vieNormalize(),cash=Math.max(0,S.cash+(S.sv||0)),net=(S.net||[]).length;
+ const all=[
+  {id:'premier-mois',t:'Jouer un mois complet',w:'Appuyez sur Mois suivant et lisez le résumé.',tab:'apercu',x:Math.min(1,S.m-(S.m0||0)),max:1,reward:'+30 points · +2 moral'},
+  {id:'reserve-1000',t:'Mettre CHF 1’000 de côté',w:'Cash + épargne : votre premier matelas.',tab:'argent',x:Math.min(1000,cash),max:1000,reward:'+50 points · +2 réputation'},
+  {id:'voie',t:'Choisir une voie claire',w:'Formation, emploi, business ou vie libre.',tab:'vie',x:(S.study||S.job||S.side||S.cos.length||dipList().length)?1:0,max:1,reward:'+40 points · +2 réputation'},
+  {id:'reserve-5000',t:'Atteindre CHF 5’000 de réserve',w:'De quoi respirer sans stresser au premier imprévu.',tab:'argent',x:Math.min(5000,cash),max:5000,reward:'+70 points · +3 moral'},
+  {id:'reseau-5',t:'Avoir 5 contacts utiles',w:'Les opportunités viennent souvent des gens.',tab:'priv',x:Math.min(5,net),max:5,reward:'+50 points · +2 réputation'},
+  {id:'equilibre',t:'Garder le stress sous 70',w:'Santé, sommeil et moral comptent aussi.',tab:'priv',x:v.stress<70?1:0,max:1,reward:'+35 points · +2 moral'},
+  {id:'reserve-10000',t:'Atteindre CHF 10’000 de réserve',w:'Le palier qui change les décisions.',tab:'argent',x:Math.min(10000,cash),max:10000,reward:'+90 points · +3 réputation'},
+  {id:'fortune-50000',t:'Atteindre CHF 50’000 de fortune',w:'Votre argent commence à travailler avec vous.',tab:'argent',x:Math.min(50000,Math.max(0,nw())),max:50000,reward:'+120 points · +4 moral'}];
+ return all.map(g=>({...g,p:Math.round(clamp(g.x/g.max,0,1)*100),done:g.x>=g.max,claimed:!!L.goalsDone[g.id]}))}
+function loopMonthly(log,roll){const v=vieNormalize(),L=loopState(),g=mgrNormalize(),r=roll==null?Math.random():roll;
  const gain=10+VIE_GOALS.filter(x=>v.goals[x[0]]).length*2+mgrSigned().length*3+(g.last&&g.last.pr>0?8:0)+(v.stress<60?4:0);
- L.points+=gain;const lvl=1+Math.floor(L.points/220);
- if(lvl>L.level){L.level=lvl;Jj(5);if(log)log('Niveau de vie '+lvl+' atteint ('+L.points+' points) : objectifs, talents, business et équilibre paient. Prochain palier dans '+(220-(L.points%220))+' points.','Progression','Niveau supérieur')}
- L.rival=socialNormalize().rival}
-function vLoopPanel(){const L=loopState(),v=vieNormalize(),g=mgrNormalize(),objs=loopObjectives();
- const next=objs.flatMap(s=>s.items).find(i=>!i.done);
- return`<section class="panel" style="margin-bottom:12px"><span class="sub">Progression · niveau de vie ${L.level} · ${L.points} points</span>
- <h3 style="margin:2px 0 6px">Prochain objectif : ${next?esc(next.n)+' ('+next.p+' %)':'tous les objectifs affichés sont atteints'}</h3>
- ${mgrBar(L.points%220/2.2,'--gold')}
- <div class="grid3">${objs.map(sec=>`<div><b>${sec.h}</b>${sec.items.map(i=>`<span class="sub">${i.done?'✓':'·'} ${esc(i.n)} — ${i.p} %</span>${mgrBar(i.p,i.done?'--immo':'--lake')}`).join('')}</div>`).join('')}</div>
- ${vSocialSummary()}<p class="sub">
- Récap vivant : santé ${v.health}, stress ${v.stress}, sommeil ${v.sleep}, relations famille ${v.rel.famille}, admin ${v.admin.order}${g.last?', manager dernier mois '+money(g.last.pr):''}.</p>
- <div class="ctl l" style="flex-wrap:wrap"><button class="b go" data-act="module" data-id="biz:manager">Manager / Talents</button>
- <button class="b" data-act="module" data-id="psub:moi">Vie réelle</button><button class="b" data-act="module" data-id="biz:ensemble">Business</button>
- <button class="b" data-act="module" data-id="tab:loisirs">Paris / loisirs</button></div></section>`}
-
+ L.points+=gain;const notes=[];
+ loopGoals().filter(x=>x.done&&!x.claimed).slice(0,2).forEach(x=>{L.goalsDone[x.id]=S.m;const pts=parseInt(x.reward.match(/\d+/)[0],10)||30;L.points+=pts;if(/réputation/.test(x.reward))Pp(2);else Jj(2);notes.push('Objectif réussi : '+x.t+' ('+x.reward+')');if(log)log('Objectif court réussi : '+x.t+'. Récompense '+x.reward+'.','Objectifs','Objectif réussi')});
+ const rival=socialNormalize().rival;L.rival=rival;
+ if(S.m-L.lastRivalM>=3&&r<.55){L.lastRivalM=S.m;const drift=r<.28?2:-1;rival.rep=mgrClamp100(rival.rep+drift);const mine=Math.round(S.pro||50);const txt=drift>0?rival.n+' avance aussi : réputation '+Math.round(rival.rep)+'/100, contre '+mine+' pour vous.':rival.n+' marque le pas : réputation '+Math.round(rival.rep)+'/100, contre '+mine+' pour vous.';notes.push(txt);if(log)log(txt,'Entourage','Des nouvelles du rival')}
+ if(S.m-L.lastChanceM>=2&&r>=.55&&r<.73&&age()>=16&&!S.ret){L.lastChanceM=S.m;if(r<.65){const amt=Math.round((80+((S.m*37)%220))*S.infl);Cc(amt);Jj(2);notes.push('Moment de chance : +'+money(amt));if(log)log('Moment de chance : une petite rentrée inattendue de '+money(amt)+' arrive au bon moment.')}else{const amt=Math.round((60+((S.m*53)%180))*S.infl);Cc(-amt);Jj(-1);notes.push('Petit imprévu : −'+money(amt));if(log)log('Petit imprévu : '+money(amt)+' de frais non prévus ce mois. Rien de dramatique, mais la réserve sert à ça.')}}
+ const lvl=1+Math.floor(L.points/220);
+ if(lvl>L.level){L.level=lvl;Jj(5);notes.push('Niveau de vie '+lvl+' atteint');if(log)log('Niveau de vie '+lvl+' atteint ('+L.points+' points) : objectifs, talents, business et équilibre paient. Prochain palier dans '+(220-(L.points%220))+' points.','Progression','Niveau supérieur')}
+ L.streak=(L.streak||0)+1;
+ const nextGoal=loopGoals().find(x=>!x.done);
+ L.lastSummary=(notes.length?notes.join(' · '):'Mois calme, progression régulière')+' · +'+gain+' points'+(nextGoal?' · Prochain objectif : '+nextGoal.t+' ('+nextGoal.p+' %)':'');
+ return L}
+function vLoopPanel(){if(!S.canton||S.over)return'';const L=loopState(),v=vieNormalize(),goals=loopGoals(),todo=goals.filter(x=>!x.done).slice(0,3),objs=loopObjectives(),rival=socialNormalize().rival,mine=Math.round(S.pro||50);
+ const goalRows=todo.length?todo.map(x=>`<div class="capr" style="align-items:center;margin-top:8px"><span><b>${esc(x.t)}</b><span class="sub">${esc(x.w)} · Récompense ${esc(x.reward)}</span>${mgrBar(x.p,'--gold')}</span><button class="b" data-act="tab" data-id="${x.tab}">Y aller</button></div>`).join(''):'<p class="sub">Tous les objectifs courts affichés sont réussis. Visez le rêve plus bas.</p>';
+ return`<section class="panel" style="margin-bottom:12px"><span class="sub">Encore un mois · progression simple</span>
+ <h3 style="margin:2px 0 6px">Objectifs courts · niveau de vie ${L.level}</h3>
+ <p class="sub" style="margin:0">${L.points} points · prochain niveau dans ${220-(L.points%220)} points · série ${L.streak||0} mois</p>${mgrBar(L.points%220/2.2,'--gold')}
+ ${goalRows}
+ <p class="sub" style="margin:10px 0 0"><b>Rival / entourage :</b> ${esc(rival.n)} est à ${Math.round(rival.rep)}/100 de réputation, vous à ${mine}/100. Santé ${Math.round(v.health)} · stress ${Math.round(v.stress)} · sommeil ${Math.round(v.sleep)}.</p>
+ ${L.lastSummary?`<p class="sub" style="margin:6px 0 0"><b>Résumé du mois :</b> ${esc(L.lastSummary)}</p>`:''}
+ <details style="margin-top:10px"><summary><b>Voir la progression complète</b></summary><div class="grid3" style="margin-top:8px">${objs.map(sec=>`<div><b>${sec.h}</b>${sec.items.map(i=>`<span class="sub">${i.done?'✓':'·'} ${esc(i.n)} — ${i.p} %</span>${mgrBar(i.p,i.done?'--immo':'--lake')}`).join('')}</div>`).join('')}</div><p class="sub">Rivalité manager et niveau de vie restent rangés ici, sans menu en plus.</p></details></section>`}
 
 // ===== Rivalité vivante + PNJ qui se souviennent + compétences + associés bras droits =====
 // Secondaire dans les modules existants : aucun menu principal supplémentaire.
@@ -8871,7 +8887,7 @@ function next(){if(S.over||S.sit)return null;S.m++;const mo=cal(),d=dateLbl(S.m)
   if(S.idle===3)log('Trois mois sans formation ni emploi. Les journées filent entre le canapé, le téléphone et les sorties, et l\'argent part sans que vous sachiez où : '+money(sp)+' ce mois.');
   else if(S.idle%6===0)log(S.idle+' mois sans rien faire. Vos anciens camarades avancent, votre CV a un trou qui grandit, et les employeurs le voient.')}}
  schoolExtra(log);freeTick(log);frdTick(log);devTick();mmtTick(log);shopTick(log);temuTick();twTick();gamTick(log);lawTick(log);afTick(log);copTick(log);netTick();rivTick(log);voteTick(log);arcTick();coRep(log);if(S.natu&&S.natu.left===13&&!S.sit)force('nat_itv');
- if(!S.sit&&!S.ret&&(S.m===1||Math.random()<(S.idle>=2?.5:.3)))pickSit();
+ if(!S.sit&&!S.ret&&(S.m===1||Math.random()<(S.idle>=2?.55:.38)))pickSit();
  S.pend.forEach(q=>{const from=q.hr+', Ressources humaines, '+q.emp;
  if(!S.ret&&Math.random()<Math.min(.95,Math.sqrt(q.p)))mail(from,'Invitation à un entretien · '+q.t,hello()+'Votre dossier a retenu notre attention. Nous souhaitons vous rencontrer pour un entretien au sujet '+(q.app?'de votre candidature à une place d\'apprentissage':'du poste de '+q.t)+'. Merci de vous présenter dans les deux mois.\n\nMeilleures salutations\n'+q.hr,'itv',q);
  else mail(from,'Votre candidature · '+q.t,hello()+'Nous vous remercions de l\'intérêt porté à notre entreprise. Malgré la qualité de votre dossier, nous avons retenu des profils correspondant davantage au poste.\n\nNous vous souhaitons plein succès dans vos recherches.\n'+q.hr)});S.pend=[];
@@ -9080,7 +9096,7 @@ function act(a,id){if(typeof extAct==='function'&&extAct(a,id))return;if(typeof 
  else if(S.abs2){toast('Réglez d\'abord votre absence, en haut de la page.',1);try{window.scrollTo(0,0)}catch(e){}}
  else if(S.sit){toast('Répondez d\'abord à la situation en cours, en haut de la page.',1);try{window.scrollTo(0,0)}catch(e){}}
  else{let t=0,months=0,n=a==='year'?12:1;const v0=nw(),a0=S.achNew,m0=S.m,from=dateLbl(S.m),oldLog=new Set(S.log),un0=unread();while(n--&&!S.over&&!S.sit&&!S.mom.length){t+=next().tot;months++}flash=nw()>=v0?'up':'down';beep(S.achNew>a0||S.mom.length?'win':S.sit?'sit':flash);if(S.mom.length)try{window.scrollTo(0,0)}catch(e){}
-  if(months>1||a==='year')S.recap={from,to:dateLbl(S.m),months,total:t,before:v0,after:nw(),mail:Math.max(0,unread()-un0),events:S.log.filter(e=>!oldLog.has(e)).slice(0,5),stop:S.over?'fin de partie':S.mom.length?'un moment important':S.sit?'une décision à prendre':''};
+  if(months>=1)S.recap={from,to:dateLbl(S.m),months,total:t,before:v0,after:nw(),mail:Math.max(0,unread()-un0),events:S.log.filter(e=>!oldLog.has(e)).slice(0,5),stop:S.over?'fin de partie':S.mom.length?'un moment important':S.sit?'une décision à prendre':''};
   toast(S.over?'Partie terminée.':S.mom.length?'Un moment de votre vie.':S.sit?'Une situation demande votre décision.':S.cash<0?'Compte à découvert : vendez un actif ou empruntez.':'Résultat sur '+months+' mois : '+money(t)+'.',S.over||S.cash<0);if(S.sit)try{window.scrollTo(0,0)}catch(e){}}}
  else if(a==='move'){if(id===S.canton)toast(isFront()?'Vous travaillez déjà dans ce canton.':'Vous y habitez déjà.',1);else if(pay(4000,isFront()?'changer de canton de travail et de zone frontalière':'déménager')){S.canton=id;if(isFront())S.front=FRONT_MAP[id]||'France';toast(isFront()?'Nouveau canton de travail : '+C().n+', résidence en '+frontCountry()+'.':'Vous déménagez à '+C().city+'.')}}
  else if(a==='side'){if(id==='none'){S.side=null;toast('Vous arrêtez votre petit job.')}else{const x=by(SIDE,id);if(x&&age()>=x.min&&!S.job&&!S.ret){S.side=id;toast('Nouveau petit job : '+T(x.n)+', '+money(x.w)+' par mois.')}}}
