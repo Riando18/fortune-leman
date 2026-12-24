@@ -4,6 +4,10 @@ Simulation de vie et de finances en Suisse, de 16 à 65 ans : origines et statut
 
 **Jouer : https://riando18.github.io/fortune-leman/**
 
+## Interface simple
+
+Un seul menu principal : **Accueil, Vie, Carrière, Business, Argent, Recherche / objectifs**. Pas de barre latérale ni de rangées de catégories : l’accueil montre l’essentiel et la prochaine étape, la Recherche est un champ simple avec résultats, et les écrans détaillés restent accessibles progressivement dans chaque rubrique.
+
 ## Une vraie vie suisse, plusieurs voies
 
 À la création, le joueur choisit son sexe, son âge de départ, son canton de résidence — ou de travail pour un frontalier — et un profil d’origine :
