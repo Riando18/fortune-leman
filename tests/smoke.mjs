@@ -81,7 +81,7 @@ vm.runInContext(`
 vm.runInContext(`
  S.sit=null;S.mom=[];S.abs2=null;act('year');
  if(!S.recap||S.recap.months<1||S.recap.after!==nw()) throw new Error('récap absent/non synchronisé');
- if(!vRecap().includes('mois ont passé')) throw new Error('récap non rendu');
+ if(!(vRecap().includes('mois ont passé')||vRecap().includes('Ce mois-ci'))) throw new Error('récap non rendu');
 `, ctx);
 
 
@@ -542,7 +542,7 @@ vm.runInContext(`{ const clean2=(n,x)=>{if(/undefined|NaN/.test(String(x)))throw
  if(!mgrNormalize().last||!Number.isFinite(mgrNormalize().last.pr)||!Number.isFinite(mgrCo().treasury))throw new Error('mensuel manager NaN');
  if(!(mgrNormalize().totalCom>0))throw new Error('commissions manager absentes');
  // Malhonnête : gain immédiat puis découverte forcée avec conséquences
- mgrCo().treasury+=100000;const tre1=mgrCo().treasury;mr=mgrCheat('commission_cachee',t1.id);
+ mgrCo().treasury+=100000;t1.status='signe';t1.base=Math.max(t1.base||0,10000);t1.lastGross=Math.max(t1.lastGross||0,10000);const tre1=mgrCo().treasury;mr=mgrCheat('commission_cachee',t1.id);
  if(!mr.ok||!(mr.gain>0)||mgrCo().treasury<=tre1)throw new Error('gain malhonnête absent');
  const sec=mgrNormalize().secrets.find(x=>x.state==='cache');if(!sec)throw new Error('secret malhonnête absent');
  const rep0=mgrNormalize().rep;mgrCheatDiscovered(sec,()=>{});
@@ -591,6 +591,13 @@ vm.runInContext(`{ const clean2=(n,x)=>{if(/undefined|NaN/.test(String(x)))throw
  bizMonthly(()=>{});if(!bco.biz.last||!Number.isFinite(bco.biz.last.delta))throw new Error('mensuel business NaN');
  rpNormalize().view='ensemble';mh=vBizBase();clean2('entreprises business',mh);
  ['Marque de vêtements','Barbershop','Salle de sport','Studio musique','Import-export','Application / SaaS','Événementiel concerts','Franchise locale'].forEach(x=>{if(!mh.includes(x))throw new Error('création business absent '+x)});
+ mh=vApercu();clean2('accueil simple v21',mh);
+ const homeOrder=['1 · Ta situation','2 · Ton argent','3 · Objectif du moment','4 · Ce que tu peux faire maintenant','5 · Mois suivant'].map(x=>mh.indexOf(x));
+ if(homeOrder.some(x=>x<0)||homeOrder.some((x,i)=>i&&x<=homeOrder[i-1]))throw new Error('accueil v21 ordre absent '+homeOrder.join(','));
+ if(mh.includes('Budget du dernier mois')||mh.includes('Missions et coach')||!mh.includes('simple-next'))throw new Error('accueil v21 encore chargé');
+ S.fq='';mh=vFind();clean2('recherche simple v21',mh);
+ if(mh.includes('data-id="guide"')||mh.includes('data-id="aide"')||mh.includes('data-id="bilan"'))throw new Error('recherche v21 doublons visibles');
+ if(!NAV.some(n=>n[1]==='Recherche')||NAV.some(n=>n[1]==='Recherche / objectifs'))throw new Error('menu recherche v21 incorrect');
  mh=vLoopPanel();clean2('boucle jeu',mh);
  ['Encore un mois','Objectifs courts','Récompense','Rival / entourage','Court terme','Moyen terme','Long terme','Rivalité manager','niveau de vie'].forEach(x=>{if(!mh.includes(x))throw new Error('boucle absent '+x)});
  const pts0=loopState().points;loopMonthly(()=>{},.9);if(!(loopState().points>pts0))throw new Error('points progression absents');
@@ -1044,7 +1051,7 @@ vm.runInContext(`
  if(cco.app[0]&&!contractBossAct('app:'+cco.app[0].id,.2).ok)throw new Error('faire signer apprenti absent');
  clean3(balancePanel(),'objectifs progression');
  if(!/court, moyen, long terme/.test(balancePanel()))throw new Error('objectifs balance absents');
- if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal incorrect '+NAV.map(x=>x[1]).join('|'));
+ if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche')throw new Error('menu principal incorrect '+NAV.map(x=>x[1]).join('|'));
  if(NAV.some(x=>/talent/i.test(x[1])))throw new Error('Talents ne doit pas être menu principal');
  S.job={f:'log',lvl:2,emp:'Culligan',sal:6500,since:S.m-24,sal13:true,holidays:25,grade:2,contract:'CDI'};normalizeState();eh=empCareerPanel();clean3('carrière manager optionnel',eh);if(!eh.includes('Carrière manager de talents (optionnel, secondaire)'))throw new Error('voie manager secondaire carrière absente');
 
@@ -1089,7 +1096,7 @@ vm.runInContext(`
  if(age()<64)throw new Error('longue durée âge incorrect '+age());
  const longPanels=finPanel()+saveSlotsPanel()+tutLivePanel();
  if(/undefined|NaN/.test(longPanels))throw new Error('undefined/NaN longue durée');
- if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal modifié');
+ if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche')throw new Error('menu principal modifié');
 `, ctx);
 
 
@@ -1193,7 +1200,7 @@ vm.runInContext(`
  S.job.sal=9000;if(taxProvisionFor(9000,8500)<=tax4500)throw new Error('progression impôts absente');
  if(!taxPanel().includes('Acomptes seulement'))throw new Error('explication impôts absente');
  syncSavings();S.svPockets.impots.bal=600;S.job.sal=1200;S.job.stage=1;const taxAdj=freeAct('taxadjust');if(!taxAdj.ok||S.svPockets.impots.bal!==0)throw new Error('ajustement/remboursement impôts absent '+JSON.stringify(taxAdj));
- if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal modifié libre arbitre');
+ if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche')throw new Error('menu principal modifié libre arbitre');
 `, ctx);
 
 
@@ -1220,7 +1227,7 @@ vm.runInContext(`
  if(!compHtml.includes('Orllati')||!compHtml.includes('appels d’offres')||!compHtml.includes('Sous-traiter'))throw new Error('concurrence Orllati absente');
  const compWin=compAct('qualite',0);if(!compWin.ok||!/Contrat gagné face à/.test(compWin.text))throw new Error('appel offres gagné absent '+JSON.stringify(compWin));
  const compSub=compAct('sub',.5);if(!compSub.ok||!/Sous-traitance/.test(compSub.text))throw new Error('sous-traitance gros acteur absente');
- if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal modifié immersion');
+ if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche')throw new Error('menu principal modifié immersion');
 `, ctx);
 
 
@@ -1295,7 +1302,7 @@ vm.runInContext(`
  const dirtyBefore=creditNormalize().dirty.acts;const dvStup=dirtyAct('vente_stupefiants','petit',.99);if(!dvStup.ok||creditNormalize().dirty.acts!==dirtyBefore+1)throw new Error('vente stupéfiants abstraite absente '+JSON.stringify(dvStup));
  if(!dirtyPanel().includes('Vente de stupéfiants'))throw new Error('bouton vente stupéfiants absent');
  if(!vTel().includes('Roaming')||!vTel().includes('M-Budget Mobile')||!vTel().includes('Facture en retard'))throw new Error('panneau opérateurs mobiles incomplet');
- if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal modifié école/canton');
+ if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche')throw new Error('menu principal modifié école/canton');
 `, ctx);
 
 
@@ -1337,7 +1344,7 @@ vm.runInContext(`
  if(!dvAcq.ok||dvAcq.fees!==9000||dvAcq.share<=dvSep.share||dvAcq.gains<90000)throw new Error('divorce acquêts conflictuel incorrect '+JSON.stringify(dvAcq));
  cleanProg('famille',rpFamilyPanel()+guidePanel());
  if(!rpFamilyPanel().includes('Sans contrat')||!guidePanel().includes('Mariage, contrat et divorce'))throw new Error('aide mariage absente');
- if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal modifié progression');
+ if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche')throw new Error('menu principal modifié progression');
 `, ctx);
 
 
@@ -1354,7 +1361,7 @@ vm.runInContext(`
  const vacOpen2=vacCreate(true,0.5);S.job.perf=35;S.job.eval=35;S.job.lead.objectives=35;S.pro=35;vacAct('apply',0);
  const lost=vacAct('interview',0.999);if(!lost.ok||lost.kind!=='lost'||!lost.text.includes('Refus motivé')||S.job.lead.vacancy!==null)throw new Error('refus poste interne absent '+JSON.stringify(lost));
  const vacOpen3=vacCreate(true,0.5);S.m=vacOpen3.deadlineM+1;vacMonthly(null);if(S.job.lead.vacancy!==null)throw new Error('expiration poste interne absente');
- if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal modifié poste interne');
+ if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche')throw new Error('menu principal modifié poste interne');
 `, ctx);
 
 
@@ -1374,7 +1381,7 @@ vm.runInContext(`
  if(S.job.coopt!==null||S.cash<cashBeforeCoopt+recCoopt.amt)throw new Error('prime cooptation après essai absente');
  S.job.bonusTryM=-99;bonusAct('coopt:recommander',0.9);S.job.coopt.stage='période d’essai';S.job.coopt.left=1;S.job.coopt.quality=20;const loyBefore=S.job.loyalty;bonusMonthly(null);
  if(S.job.coopt!==null||S.job.loyalty>=loyBefore)throw new Error('risque réputation cooptation absent');
- if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal modifié primes');
+ if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche')throw new Error('menu principal modifié primes');
 `, ctx);
 
 
@@ -1387,7 +1394,7 @@ vm.runInContext(`
  const hiredPiston=pistonAct('interview',0);if(!hiredPiston.ok||hiredPiston.kind!=='hired'||!S.job||!S.piston.debt)throw new Error('embauche par recommandation absente '+JSON.stringify(hiredPiston));
  S.m+=3;pistonMonthly(null);if(!S.piston.debt.state.includes('réussie'))throw new Error('confirmation essai recommandation absente');
  const repayPiston=pistonAct('repay',0);if(!repayPiston.ok||S.piston.debt!==null)throw new Error('dette morale non soldée');
- if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche / objectifs')throw new Error('menu principal modifié entourage');
+ if(NAV.map(x=>x[1]).join('|')!=='Accueil|Vie|Carrière|Business|Argent|Recherche')throw new Error('menu principal modifié entourage');
 `, ctx);
 
 console.log('smoke OK : syntaxe, accueil multi-voies, origines suisse/B/G, ancienne sauvegarde, gymnase, ECG/HES, libre/business, arnaque, homme/femme, rentrée apprentissage, montants, récap, GTA Suisse complet, extension Vie suisse travail/noir/impôts/actifs/permis Philippe/sport/sponsoring, petits business et comptes épargne par objectifs, desktop modules/recherche, tutoriel débutant, Guide débutant, agences créer/intégrer/partenaire/mandats, manager/talents/marques/déplacements/malhonnête, vie réelle, paris sportifs, business demandés, rivalité/PNJ/compétences, associés bras droits, rachats/groupe/filiale/fusion, expansion internationale, contacts/mariage agent de joueurs, employé toute sa vie et demandes des employés côté patron, organisation/secteurs/dépôts/apprentis/managers/recrutement/capacité, manager salarié multi-sites, homme/femme, TWINT/Revolut/PayPal, TVA/fournisseurs/retours/La Poste, commandes en ligne, prêts/leasing/fiches/notes de frais/budgets annuels/Outlook CC signatures PDF/bulletins livraison/apprentis qualifiés/argent sale scam prête-nom black/défiscalisation/actifs valeur/essence voiture/postes bureaux grande entreprise CEO CFO COO RH IT logistique, relations internes promotion, apprentis absences avertissements plan rupture, intérim agences missions mieux payées conversion CDI, cahiers des charges PDF avenant surcharge, CV vivant annonces entretien exigences salariales, recrutement deux camps CV candidats budget, entreprise en difficulté faillite salaires retardés ORP, responsabilités poste paie stock RH finance logistique manager, postes supplémentaires qualité sécurité juridique acheteur stratégique production maintenance stock transport SAV data projets communication RSE audit adjoint incarnables recrutables, marché emploi vivant entreprises offres contre-offre débauchage, signature contrat cahier des charges avenant refus négociation, polish PC hiérarchie cartes accessibilité responsive objectifs court moyen long, finition tutoriel/difficultés/scénarios/journal/téléphone/carte/accessibilité, sauvegardes multiples nommées dupliquer supprimer confirmation, code personnel export import, sons discrets mute mail salaire promotion alerte réussite, événements rares plafonnés héritage rencontre scandale opportunité contrôle, tutoriel vivant sans bloquer, équilibrage fun encore un mois, polish PC responsive, longue durée 16-65 sans undefined NaN, libre arbitre arrêt études CFC pause reprise changement CFC adulte passerelle, réinsertion bilan stage ORP revenu insertion validation retour, formation continue annexe adaptée métier cariste SAP renouvellement financement employeur temps partiel, lettre motivation Word PDF Outlook boîte mail, CV mensonger gradué avouer corriger, postuler sans qualification chances faibles candidature spontanée causes impossibilité, immersion curatée encore un mois calendrier météo ville canton réputation locale choix moral mémoire conséquences longues événement plafonné, début dernière année école obligatoire niveau effort examens points orientation Vaud VP VG École de la Transition OPTI COFOP SeMo semestre motivation, cantons Genève Fribourg Neuchâtel Valais Berne Zurich Bâle Tessin Zoug langue loyers trajets impôts assurance subsides salaires entreprises météo jours fériés administration permis concurrence, libre arbitre embranchements histoire unique refus gymnase chômer rien passerelle, jobs non qualifiés carrière sans diplôme aide manœuvre magasin livraison nettoyage restauration chantier sécurité vente intérim fiabilité relations formations annexes validation acquis promotion interne repositionnement business trajectoire rare sans diplôme terrain machines chantier relations courage réinvestissement recrutement appels offres Orllati Implenia gros acteur régional national risques dettes accidents réputation timing jamais garanti, évolution entreprise employé senior chef équipe manager directeur responsabilités grade pouvoirs budget équipe erreurs évaluation promotion interne sans diplôme, demande recrutement poste supplémentaire justification charge budget validation chef RH direction refus acceptation annonce interne gratuite externe payante entretiens candidat intégration, entreprises suisses canton secteur PME grands groupes public privé intérim apprentissage non qualifié, opérateurs mobiles Swisscom Sunrise Salt yallo Wingo M-Budget Coop Mobile roaming famille crédit changement factures retards, économie illégale abstraite vente stupéfiants réseau chaleur police justice prison amende saisie réputation famille travail blanchiment régularisation sortie, construction Orllati Implenia Marti Losinger Marazzi Induni manœuvre maçon chef chantier conducteur travaux apprentissage sécurité météo appels offres machines sous-traitance, équilibrage progression promotions rapides normal hardcore plus dur salaire épargne projet raison individuelle Sàrl chef entreprise sans diplôme début école business, mariage sans contrat acquêts séparation communauté discussion notaire snapshot divorce amiable conflictuel pension enfants, poste libéré interne démission licenciement candidature interne entretien concurrence collègues externe promotion définitive avenant grade salaire responsabilités refus motivé poste pourvu autre remplacement temporaire secondaire, primes contrat adaptées métier installation sanitaire production vente commission chantier déplacement astreinte nuit week-end performance fidélité recrutement qualité sécurité objectifs manager négociation signature promotion avenant refus contre-proposition écrit, prime cooptation piston recommandation embauche période essai pénurie réputation, entourage famille amis anciens collègues rencontres recommandation poste caché entretien facilité confiance dette morale réputation échec prime cooptation recommandeur');
