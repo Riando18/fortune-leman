@@ -243,3 +243,9 @@ Sauvegarde `fortune-leman-4` compatible, menu Accueil/Vie/Carrière/Business/Arg
 - Chaque mois : résumé punchy, progression, nouvelles du rival par moments, petit moment de chance ou imprévu léger, et situations à choix un peu plus présentes sans bloquer chaque mois.
 - Aucun menu principal supplémentaire ; anciennes sauvegardes `fortune-leman-4` compatibles, nouveaux champs ajoutés avec valeurs par défaut.
 
+
+
+## Simplicité radicale v21
+- Tout le jeu en une colonne lisible : accueil ordonné en cinq blocs (situation, argent, objectif, actions, mois suivant), menus courts, sous-menus réduits, recherche unique sans doublons guide/réglages visibles.
+- Panneaux secondaires retirés de l'accueil ou repliés ; objectifs courts, événements à choix, progression, rival, chance et résumé du mois conservés mais présentés simplement.
+- Sauvegardes `fortune-leman-4` compatibles.
