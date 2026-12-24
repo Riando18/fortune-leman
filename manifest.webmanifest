@@ -1,42 +1,23 @@
 {
-  "name": "Fortune Léman — Construis ta vie en Suisse",
-  "short_name": "Fortune Léman",
-  "description": "Jeu gratuit de simulation de vie et de finances en Suisse : CFC, travail, logement, voiture, bourse, immobilier et fortune, de 16 à 65 ans.",
-  "id": "./",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#0d2f31",
-  "theme_color": "#123c3a",
-  "lang": "fr-CH",
-  "dir": "ltr",
-  "categories": [
-    "games",
-    "education",
-    "finance"
-  ],
-  "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Fortune Léman — Construis ta vie en Suisse"
-    }
-  ]
+ "name": "Fortune Léman",
+ "short_name": "Fortune Léman",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0e1413",
+ "theme_color": "#6b3fa0",
+ "lang": "fr",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
 }
