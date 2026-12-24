@@ -592,8 +592,14 @@ vm.runInContext(`{ const clean2=(n,x)=>{if(/undefined|NaN/.test(String(x)))throw
  rpNormalize().view='ensemble';mh=vBizBase();clean2('entreprises business',mh);
  ['Marque de vêtements','Barbershop','Salle de sport','Studio musique','Import-export','Application / SaaS','Événementiel concerts','Franchise locale'].forEach(x=>{if(!mh.includes(x))throw new Error('création business absent '+x)});
  mh=vLoopPanel();clean2('boucle jeu',mh);
- ['Prochain objectif','Court terme','Moyen terme','Long terme','Rivalité manager','niveau de vie'].forEach(x=>{if(!mh.includes(x))throw new Error('boucle absent '+x)});
- const pts0=loopState().points;loopMonthly(()=>{});if(!(loopState().points>pts0))throw new Error('points progression absents');
+ ['Encore un mois','Objectifs courts','Récompense','Rival / entourage','Court terme','Moyen terme','Long terme','Rivalité manager','niveau de vie'].forEach(x=>{if(!mh.includes(x))throw new Error('boucle absent '+x)});
+ const pts0=loopState().points;loopMonthly(()=>{},.9);if(!(loopState().points>pts0))throw new Error('points progression absents');
+ if(!loopState().lastSummary.includes('Prochain objectif'))throw new Error('résumé du mois boucle absent');
+ const claimedBefore=Object.keys(loopState().goalsDone).length;loopMonthly(()=>{},.9);
+ if(Object.keys(loopState().goalsDone).length<claimedBefore)throw new Error('récompenses objectifs instables');
+ S.recap={from:'janv.',to:'févr.',months:1,total:100,before:1000,after:1100,mail:0,events:[],stop:''};
+ mh=vRecap();clean2('résumé mois',mh);
+ if(!mh.includes('Résumé du mois')||!mh.includes('Ce mois-ci')||!mh.includes('Le mois en bref'))throw new Error('résumé punchy absent');S.recap=null;
  // ===== Vague rivalité / PNJ / compétences / associés / rachats / international / contacts =====
  // Ancienne sauvegarde sans social + ancien assistant migré sans récursion ni double salaire
  delete S.social;S.asst={n:'Ancien Assistant Test',since:S.m-3};normalizeState();
